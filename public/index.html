@@ -3,613 +3,3165 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Getaway Drift — Online Multiplayer</title>
+    <title>Getaway Drift: Multiplayer — 2D Police Escape Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      * {
-        box-sizing: border-box;
+      /* Custom arcade typography and full-viewport canvas styling */
+      :root {
+        color-scheme: dark;
+      }
+
+      html,
+      body {
         margin: 0;
         padding: 0;
-      }
-      body {
-        background: #0b0f17;
-        color: #f8fafc;
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 14px;
-        gap: 10px;
-      }
-      .panel {
         width: 100%;
-        max-width: 960px;
-        background: #131b2b;
-        border: 1px solid #24324d;
-        border-radius: 12px;
-        padding: 12px 14px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        height: 100%;
+        overflow: hidden;
+        background-color: #0b0f17;
+        font-family: "Inter", sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
       }
-      .brand h1 {
-        font-size: 1.15rem;
-        letter-spacing: 0.4px;
+
+      .font-arcade {
+        font-family: "Chakra Petch", sans-serif;
       }
-      .brand p {
-        font-size: 0.82rem;
-        color: #94a3b8;
-      }
-      .controls-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-      }
-      input,
-      button {
-        border-radius: 8px;
-        border: 1px solid #334155;
-        padding: 7px 10px;
-        font-size: 0.85rem;
-      }
-      input {
-        background: #0b1220;
-        color: #f8fafc;
-        width: 130px;
-      }
-      input.wide {
-        width: 220px;
-      }
-      button {
-        background: #2563eb;
-        color: #fff;
-        border-color: #3b82f6;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      button:hover {
-        background: #1d4ed8;
-      }
-      button.secondary {
-        background: #1e293b;
-        border-color: #475569;
-      }
-      button.secondary:hover {
-        background: #334155;
-      }
-      .hud {
-        width: 100%;
-        max-width: 960px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px;
-        font-size: 0.88rem;
-        color: #cbd5e1;
-        padding: 0 4px;
-      }
-      .hud span strong {
-        color: #fff;
-      }
-      canvas {
-        background: #18202c;
-        border: 2px solid #26344d;
-        border-radius: 12px;
-        max-width: 100%;
-        height: auto;
+
+      #gameCanvas {
         display: block;
+        width: 100%;
+        height: 100%;
+        background-color: #131822;
       }
-      .status-dot {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #ef4444;
-        margin-right: 6px;
+
+      .keycap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.85rem;
+        height: 1.85rem;
+        padding: 0 0.4rem;
+        border-radius: 0.42rem;
+        background: linear-gradient(180deg, #273042 0%, #171d29 100%);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 3px 0 #0a0d14, 0 6px 12px rgba(0, 0, 0, 0.45);
+        font-family: "Chakra Petch", sans-serif;
+        font-weight: 700;
+        font-size: 0.78rem;
+        color: #f8fafc;
       }
-      .status-dot.connected {
-        background: #22c55e;
+
+      .arcade-btn {
+        transition: transform 0.12s ease, box-shadow 0.12s ease,
+          filter 0.15s ease;
+      }
+
+      .arcade-btn:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+
+      .arcade-btn:active {
+        transform: translateY(2px);
+      }
+
+      .mode-card {
+        transition: transform 0.14s ease, border-color 0.14s ease,
+          background-color 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .mode-card:hover {
+        transform: translateY(-1px);
+      }
+
+      /* Subtle custom scrollbar inside modals */
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 999px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.5);
+        border-radius: 999px;
       }
     </style>
   </head>
-  <body>
-    <div class="panel">
-      <div class="brand">
-        <h1>GETAWAY DRIFT</h1>
-        <p>
-          Drive with <strong>Arrow Up / Down / Left / Right</strong> • Collect
-          gold coins • Dodge police &amp; sync online
-        </p>
+  <body
+    class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-100"
+  >
+    <!-- Main full-viewport 2D game canvas -->
+    <canvas
+      id="gameCanvas"
+      aria-label="2D top-down multiplayer car escape game canvas"
+    ></canvas>
+
+    <!-- Top HUD Overlay (visible during active play) -->
+    <header
+      id="hud"
+      class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 flex flex-wrap items-start justify-between gap-2 sm:gap-3 hidden"
+    >
+      <!-- Left cluster: Player Cards, Heat & Live Roster -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+        <!-- Player 1 HUD Card -->
+        <div
+          id="hudP1Card"
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-amber-500/40 px-3 py-2 shadow-lg min-w-[148px]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="text-[10px] uppercase tracking-wider text-amber-300 font-bold"
+              >P1 (Arrows)</span
+            >
+            <span
+              id="hudP1HealthText"
+              class="font-arcade text-xs text-emerald-400 tabular-nums"
+              >100%</span
+            >
+          </div>
+          <div
+            class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
+          >
+            <div
+              id="hudP1HealthBar"
+              class="h-full w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150"
+            ></div>
+          </div>
+          <div
+            class="mt-1.5 flex items-center justify-between text-xs tabular-nums"
+          >
+            <span class="text-slate-300"
+              >Pts:
+              <strong id="hudP1Score" class="font-arcade text-white"
+                >0</strong
+              ></span
+            >
+            <span class="text-amber-300 font-semibold"
+              >$<span id="hudP1Coins" class="font-arcade">0</span></span
+            >
+          </div>
+        </div>
+
+        <!-- Player 2 HUD Card (shown in 2P Local mode) -->
+        <div
+          id="hudP2Card"
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-cyan-500/40 px-3 py-2 shadow-lg min-w-[148px] hidden"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold"
+              >P2 (WASD)</span
+            >
+            <span
+              id="hudP2HealthText"
+              class="font-arcade text-xs text-emerald-400 tabular-nums"
+              >100%</span
+            >
+          </div>
+          <div
+            class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
+          >
+            <div
+              id="hudP2HealthBar"
+              class="h-full w-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 transition-all duration-150"
+            ></div>
+          </div>
+          <div
+            class="mt-1.5 flex items-center justify-between text-xs tabular-nums"
+          >
+            <span class="text-slate-300"
+              >Pts:
+              <strong id="hudP2Score" class="font-arcade text-white"
+                >0</strong
+              ></span
+            >
+            <span class="text-amber-300 font-semibold"
+              >$<span id="hudP2Coins" class="font-arcade">0</span></span
+            >
+          </div>
+        </div>
+
+        <!-- Shared Heat / Wanted Card -->
+        <div
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-rose-500/35 px-3 py-2 shadow-lg min-w-[126px]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="text-[10px] uppercase tracking-wider text-rose-300/85 font-semibold"
+              >Heat</span
+            >
+            <span
+              id="hudHeatStars"
+              class="text-xs tracking-tight text-rose-400 font-bold"
+              >★☆☆☆☆</span
+            >
+          </div>
+          <div
+            class="mt-1.5 h-2 w-full rounded-full bg-slate-800 overflow-hidden"
+          >
+            <div
+              id="hudHeatBar"
+              class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-150"
+            ></div>
+          </div>
+          <div
+            id="hudModeBadge"
+            class="mt-1 text-[10px] font-semibold text-slate-400 truncate"
+          >
+            SOLO + RIVALS
+          </div>
+        </div>
+
+        <!-- Live Multiplayer Roster & Taunt Pill (shown in Online Multiplayer mode) -->
+        <div
+          id="hudRosterPanel"
+          class="hidden rounded-xl bg-slate-900/88 backdrop-blur-md border border-indigo-500/40 px-3 py-2 shadow-lg max-w-[230px]"
+        >
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div
+              class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold flex items-center gap-1.5"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+              ></span>
+              Room
+              <span id="hudRoomCode" class="font-arcade text-white"
+                >DRIFT9</span
+              >
+              <span
+                class="rounded bg-indigo-500/25 px-1.5 py-0.2 text-[10px] text-indigo-200 font-mono"
+                id="hudRoomCount"
+                >1/6</span
+              >
+            </div>
+            <span
+              id="hudPingText"
+              class="text-[10px] text-emerald-300 font-mono"
+              >18ms</span
+            >
+          </div>
+          <div
+            id="hudRosterList"
+            class="space-y-0.5 text-[11px] text-slate-200 max-h-20 overflow-y-auto custom-scroll"
+          ></div>
+          <div class="mt-1.5 flex items-center gap-1">
+            <button
+              type="button"
+              data-taunt="Drift King!"
+              class="taunt-btn flex-1 rounded bg-slate-800 hover:bg-indigo-600/50 border border-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 cursor-pointer"
+            >
+              Drift!
+            </button>
+            <button
+              type="button"
+              data-taunt="Catch me!"
+              class="taunt-btn flex-1 rounded bg-slate-800 hover:bg-indigo-600/50 border border-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 cursor-pointer"
+            >
+              Catch Me
+            </button>
+            <button
+              type="button"
+              data-taunt="Cop magnet!"
+              class="taunt-btn flex-1 rounded bg-slate-800 hover:bg-indigo-600/50 border border-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 cursor-pointer"
+            >
+              Cop Bait
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="controls-row">
-        <input
-          id="nameInput"
-          type="text"
-          placeholder="Your name"
-          value="Driver"
-          maxlength="18"
-        />
-        <input
-          id="roomInput"
-          type="text"
-          placeholder="Room code"
-          value="DRIFT1"
-          maxlength="16"
-        />
-        <input
-          id="relayInput"
-          class="wide"
-          type="text"
-          placeholder="wss://your-app.up.railway.app"
-        />
-        <button id="connectBtn" type="button">Join Room</button>
-        <button id="disconnectBtn" class="secondary" type="button">
-          Disconnect
+      <!-- Right cluster: Mode Switch / Relay Button & Sound Toggle -->
+      <div class="pointer-events-auto flex items-center gap-2 ml-auto">
+        <button
+          id="hudRelayBtn"
+          type="button"
+          class="arcade-btn hidden rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/50 px-3 py-2.5 text-xs font-semibold text-white shadow-lg cursor-pointer"
+          title="View WebSocket / Apps Script Relay Code"
+        >
+          Sync / Relay Code
+        </button>
+
+        <button
+          id="hudMenuBtn"
+          type="button"
+          class="arcade-btn rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 px-3 py-2.5 text-xs font-semibold text-slate-200 shadow-lg cursor-pointer"
+          title="Return to Mode Selection"
+        >
+          Modes
+        </button>
+
+        <button
+          id="muteBtn"
+          type="button"
+          aria-label="Toggle Sound Effects"
+          class="arcade-btn rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-2.5 text-slate-200 shadow-lg flex items-center justify-center cursor-pointer"
+          title="Toggle Sound (M)"
+        >
+          <svg
+            id="iconSoundOn"
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 text-emerald-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg
+            id="iconSoundOff"
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 text-rose-400 hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
         </button>
       </div>
-    </div>
+    </header>
 
-    <div class="hud">
-      <span
-        ><i id="statusDot" class="status-dot"></i
-        ><strong id="statusText">Offline (Solo)</strong></span
+    <!-- Compact On-Screen Control Legend (bottom-left during play) -->
+    <aside
+      id="controlLegend"
+      class="pointer-events-none fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 hidden rounded-xl bg-slate-900/82 backdrop-blur-md border border-slate-700/70 px-3 py-2 shadow-xl"
+    >
+      <div
+        id="legendP1Row"
+        class="flex items-center gap-2 text-[11px] text-slate-200"
       >
-      <span>Room: <strong id="roomLabel">-</strong></span>
-      <span>Players in Room: <strong id="countLabel">1</strong></span>
-      <span>Score: <strong id="scoreLabel">0</strong></span>
-      <span>Heat: <strong id="heatLabel">1.0x</strong></span>
-    </div>
+        <span class="font-bold text-amber-300 w-10">P1:</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">↑</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">↓</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">←</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">→</span>
+        <span class="text-slate-400 hidden sm:inline">Gas / Brake / Drift</span>
+      </div>
+      <div
+        id="legendP2Row"
+        class="hidden mt-1.5 flex items-center gap-2 text-[11px] text-slate-200"
+      >
+        <span class="font-bold text-cyan-300 w-10">P2:</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">W</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">S</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">A</span>
+        <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">D</span>
+        <span class="text-slate-400 hidden sm:inline">Gas / Brake / Drift</span>
+      </div>
+    </aside>
 
-    <canvas id="game" width="960" height="580"></canvas>
+    <!-- Start Screen & Mode Selector Modal -->
+    <section
+      id="startScreen"
+      class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm overflow-y-auto"
+    >
+      <div
+        class="w-full max-w-2xl rounded-2xl bg-slate-900/95 border border-slate-700/80 p-5 sm:p-7 shadow-2xl my-auto"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div
+            class="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 text-xs font-semibold text-amber-300"
+          >
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            LOCAL &amp; ONLINE MULTIPLAYER GETAWAY
+          </div>
+          <button
+            id="openRelayModalBtn"
+            type="button"
+            class="arcade-btn rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 px-3 py-1 text-xs font-semibold text-indigo-200 cursor-pointer"
+          >
+            Apps Script / WebSocket Relay
+          </button>
+        </div>
+
+        <h1
+          class="font-arcade text-3xl sm:text-4xl font-bold tracking-tight text-white italic"
+        >
+          GETAWAY <span class="text-amber-400">DRIFT</span>
+          <span
+            class="text-sm not-italic font-semibold align-middle rounded bg-slate-800 border border-slate-600 px-2 py-0.5 text-cyan-300"
+            >MULTIPLAYER</span
+          >
+        </h1>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-300">
+          Outrun relentless police cruisers, smash destructible crates for cash,
+          and battle rival getaway drivers across city blocks.
+        </p>
+
+        <!-- Three Mode Cards -->
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <!-- Mode 1: 2P Local -->
+          <button
+            id="mode2PLocalBtn"
+            type="button"
+            data-mode="2P_LOCAL"
+            class="mode-card text-left rounded-xl bg-slate-950/80 border-2 border-cyan-400/70 p-3.5 cursor-pointer shadow-md"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[10px] uppercase tracking-wider font-bold text-cyan-300"
+                >Mode 1</span
+              >
+              <span
+                class="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200"
+                >SPLIT KEYS</span
+              >
+            </div>
+            <div class="font-arcade text-base font-bold text-white mt-1">
+              2P Local (Arrows + WASD)
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400 leading-snug">
+              Two cars on shared city streets with smart camera framing,
+              individual HP, score, and cash.
+            </p>
+          </button>
+
+          <!-- Mode 2: Solo + Rivals / Police -->
+          <button
+            id="modeSoloRivalsBtn"
+            type="button"
+            data-mode="SOLO_RIVALS"
+            class="mode-card text-left rounded-xl bg-slate-950/80 border border-slate-700/80 hover:border-amber-400/60 p-3.5 cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[10px] uppercase tracking-wider font-bold text-amber-300"
+                >Mode 2</span
+              >
+              <span
+                class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"
+                >RIVALS + COPS</span
+              >
+            </div>
+            <div class="font-arcade text-base font-bold text-white mt-1">
+              Solo + Rivals / Police
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400 leading-snug">
+              Arrow-key getaway against aggressive police cruisers and
+              competitive rival drift drivers.
+            </p>
+          </button>
+
+          <!-- Mode 3: Online Multiplayer -->
+          <button
+            id="modeOnlineBtn"
+            type="button"
+            data-mode="ONLINE_MP"
+            class="mode-card text-left rounded-xl bg-slate-950/80 border border-slate-700/80 hover:border-indigo-400/60 p-3.5 cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[10px] uppercase tracking-wider font-bold text-indigo-300"
+                >Mode 3</span
+              >
+              <span
+                class="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold text-indigo-200"
+                >ROOM SYNC</span
+              >
+            </div>
+            <div class="font-arcade text-base font-bold text-white mt-1">
+              Online Multiplayer
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400 leading-snug">
+              Host or join a room code with live remote/ghost getaway racers,
+              taunts, and WebSocket/Apps Script bridge.
+            </p>
+          </button>
+        </div>
+
+        <!-- Online Multiplayer Lobby Panel (visible when Mode 3 is selected) -->
+        <div
+          id="onlineLobbyBox"
+          class="hidden mt-3.5 rounded-xl bg-indigo-950/35 border border-indigo-500/40 p-3.5"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          >
+            <div>
+              <div class="text-xs font-bold text-indigo-200">
+                Railway-Ready Multiplayer Room &amp; Live Sync
+              </div>
+              <div class="text-[11px] text-slate-300">
+                Join room
+                <span
+                  id="lobbyRoomBadge"
+                  class="font-arcade text-white font-bold"
+                  >DRIFT9</span
+                >
+                with live <code class="text-indigo-200">wss://</code> sync or
+                instant simulated peer fallback.
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="hostRoomBtn"
+                type="button"
+                class="arcade-btn rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              >
+                Host Room
+              </button>
+              <button
+                id="joinRoomBtn"
+                type="button"
+                class="arcade-btn rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Join Code
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label
+                class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1"
+                >Callsign</label
+              >
+              <input
+                id="callsignInput"
+                type="text"
+                maxlength="14"
+                value="AceDriver"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-400"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1"
+                >Room Code</label
+              >
+              <input
+                id="roomCodeInput"
+                type="text"
+                maxlength="8"
+                value="DRIFT9"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-arcade uppercase text-amber-300 focus:outline-none focus:border-indigo-400"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1"
+                >Railway Relay URL (wss://)</label
+              >
+              <input
+                id="wsUrlInput"
+                type="text"
+                placeholder="your-relay.up.railway.app"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+              />
+            </div>
+          </div>
+          <div id="lobbyStatusText" class="mt-2 text-[11px] text-emerald-300">
+            Ready: Simulated real-time peer/ghost sync active (zero server
+            required to test).
+          </div>
+        </div>
+
+        <!-- Controls Summary -->
+        <div
+          class="mt-3.5 rounded-xl bg-slate-950/80 border border-slate-800 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"
+        >
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-300">P1:</span>
+            <span class="keycap">↑</span><span class="keycap">↓</span
+            ><span class="keycap">←</span><span class="keycap">→</span>
+            <span class="text-slate-300">Drive &amp; Drift</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-cyan-300">P2 (2P Local):</span>
+            <span class="keycap">W</span><span class="keycap">S</span
+            ><span class="keycap">A</span><span class="keycap">D</span>
+            <span class="text-slate-300">Drive &amp; Drift</span>
+          </div>
+        </div>
+
+        <!-- Launch Actions -->
+        <div
+          class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+        >
+          <button
+            id="startBtn"
+            type="button"
+            class="arcade-btn flex-1 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-6 py-3 font-arcade text-lg font-bold tracking-wide text-slate-950 shadow-[0_6px_20px_rgba(245,158,11,0.4)] cursor-pointer"
+          >
+            LAUNCH GETAWAY
+          </button>
+          <button
+            id="startMuteBtn"
+            type="button"
+            class="arcade-btn rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 px-4 py-3 text-sm font-semibold text-slate-200 cursor-pointer"
+          >
+            Sound: ON
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Screen Modal Overlay -->
+    <section
+      id="gameOverScreen"
+      class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden"
+    >
+      <div
+        class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-rose-500/40 p-6 sm:p-7 shadow-2xl text-center"
+      >
+        <div
+          class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 px-3 py-1 text-xs font-semibold text-rose-300 mb-2"
+        >
+          GETAWAY ENDED
+        </div>
+        <h2 class="font-arcade text-3xl sm:text-4xl font-bold text-white">
+          RUN OVER
+        </h2>
+        <p id="gameOverReason" class="mt-1.5 text-sm text-slate-300">
+          Your getaway ride took too much heat and damage.
+        </p>
+
+        <div
+          class="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-950/80 border border-slate-800 p-3.5"
+        >
+          <div>
+            <div
+              class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold"
+            >
+              Combined Pts
+            </div>
+            <div
+              id="finalScore"
+              class="font-arcade text-xl font-bold text-white mt-0.5 tabular-nums"
+            >
+              0
+            </div>
+          </div>
+          <div>
+            <div
+              class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold"
+            >
+              Total Cash
+            </div>
+            <div
+              id="finalCoins"
+              class="font-arcade text-xl font-bold text-amber-300 mt-0.5 tabular-nums"
+            >
+              $0
+            </div>
+          </div>
+          <div>
+            <div
+              class="text-[10px] uppercase tracking-wider text-emerald-300/80 font-semibold"
+            >
+              Best Pts
+            </div>
+            <div
+              id="bestScore"
+              class="font-arcade text-xl font-bold text-emerald-400 mt-0.5 tabular-nums"
+            >
+              0
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+          <button
+            id="restartBtn"
+            type="button"
+            class="arcade-btn flex-1 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 px-5 py-3 font-arcade text-base font-bold tracking-wide text-slate-950 cursor-pointer"
+          >
+            RACE AGAIN
+          </button>
+          <button
+            id="backToModesBtn"
+            type="button"
+            class="arcade-btn rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-3 text-sm font-semibold text-slate-200 cursor-pointer"
+          >
+            Change Mode
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apps Script / WebSocket Relay Snippet Modal -->
+    <section
+      id="relayModal"
+      class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm hidden"
+    >
+      <div
+        class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-indigo-500/40 p-5 sm:p-6 shadow-2xl max-h-[88vh] flex flex-col"
+      >
+        <div
+          class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800"
+        >
+          <div>
+            <h3 class="font-arcade text-xl font-bold text-white">
+              Railway-Ready Multiplayer Relay Setup
+            </h3>
+            <p class="text-xs text-slate-400">
+              Deploy <code class="text-indigo-300">server.js</code> +
+              <code class="text-indigo-300">package.json</code> to Railway, then
+              paste your
+              <code class="text-emerald-300">*.up.railway.app</code> URL in the
+              lobby.
+            </p>
+          </div>
+          <button
+            id="closeRelayModalBtn"
+            type="button"
+            class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+
+        <!-- Tabs for server.js, package.json, and Apps Script helper -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-relay-tab="server"
+              class="relay-tab-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+            >
+              server.js
+            </button>
+            <button
+              type="button"
+              data-relay-tab="package"
+              class="relay-tab-btn rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+            >
+              package.json
+            </button>
+            <button
+              type="button"
+              data-relay-tab="appsscript"
+              class="relay-tab-btn rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+            >
+              Apps Script + Client
+            </button>
+          </div>
+          <button
+            id="copyRelayBtn"
+            type="button"
+            class="arcade-btn rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+          >
+            Copy Active File
+          </button>
+        </div>
+
+        <pre
+          id="relaySnippetCode"
+          class="mt-3 flex-1 overflow-auto custom-scroll rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] font-mono text-emerald-300 leading-relaxed"
+        ></pre>
+
+        <div class="mt-3 flex items-center justify-between gap-3">
+          <span id="copyRelayStatus" class="text-xs text-indigo-300"
+            >Railway binds to 0.0.0.0 and process.env.PORT with GET
+            /health.</span
+          >
+          <span class="text-[11px] text-slate-400 font-mono"
+            >wss://&lt;service&gt;.up.railway.app</span
+          >
+        </div>
+      </div>
+    </section>
 
     <script>
-      const canvas = document.getElementById("game");
-      const ctx = canvas.getContext("2d");
+      /**
+       * GETAWAY DRIFT: MULTIPLAYER — 2D Top-Down Arcade Car Escape
+       * Modes:
+       * - 2P_LOCAL: Player 1 (Arrow keys) + Player 2 (WASD) on shared city streets
+       * - SOLO_RIVALS: Player 1 (Arrow keys) vs Police Cruisers + Rival Getaway Drivers
+       * - ONLINE_MP: Room lobby & real-time peer/ghost getaway racer sync adapter
+       */
+      (function () {
+        "use strict";
 
-      const nameInput = document.getElementById("nameInput");
-      const roomInput = document.getElementById("roomInput");
-      const relayInput = document.getElementById("relayInput");
-      const connectBtn = document.getElementById("connectBtn");
-      const disconnectBtn = document.getElementById("disconnectBtn");
+        // =========================================================================
+        // 1. DOM REFERENCES & RESPONSIVE CANVAS SETUP
+        // =========================================================================
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
 
-      const statusDot = document.getElementById("statusDot");
-      const statusText = document.getElementById("statusText");
-      const roomLabel = document.getElementById("roomLabel");
-      const countLabel = document.getElementById("countLabel");
-      const scoreLabel = document.getElementById("scoreLabel");
-      const heatLabel = document.getElementById("heatLabel");
+        const hud = document.getElementById("hud");
+        const controlLegend = document.getElementById("controlLegend");
+        const legendP2Row = document.getElementById("legendP2Row");
+        const startScreen = document.getElementById("startScreen");
+        const gameOverScreen = document.getElementById("gameOverScreen");
+        const relayModal = document.getElementById("relayModal");
 
-      // Default to current origin (works automatically when hosted on Railway!)
-      const defaultWsUrl =
-        (location.protocol === "https:" ? "wss://" : "ws://") + location.host;
-      relayInput.value = localStorage.getItem("gd_relay_url") || defaultWsUrl;
-      nameInput.value = localStorage.getItem("gd_player_name") || "Driver";
-      roomInput.value = localStorage.getItem("gd_room_code") || "DRIFT1";
+        const hudP1Card = document.getElementById("hudP1Card");
+        const hudP1HealthText = document.getElementById("hudP1HealthText");
+        const hudP1HealthBar = document.getElementById("hudP1HealthBar");
+        const hudP1Score = document.getElementById("hudP1Score");
+        const hudP1Coins = document.getElementById("hudP1Coins");
 
-      const keys = new Set();
-      window.addEventListener("keydown", (e) => {
-        if (
-          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
-        ) {
-          e.preventDefault();
-        }
-        keys.add(e.key);
-      });
-      window.addEventListener("keyup", (e) => keys.delete(e.key));
+        const hudP2Card = document.getElementById("hudP2Card");
+        const hudP2HealthText = document.getElementById("hudP2HealthText");
+        const hudP2HealthBar = document.getElementById("hudP2HealthBar");
+        const hudP2Score = document.getElementById("hudP2Score");
+        const hudP2Coins = document.getElementById("hudP2Coins");
 
-      const playerColors = [
-        "#38bdf8",
-        "#f97316",
-        "#a855f7",
-        "#ec4899",
-        "#14b8a6",
-        "#eab308",
-      ];
-      const myColor =
-        playerColors[Math.floor(Math.random() * playerColors.length)];
+        const hudHeatBar = document.getElementById("hudHeatBar");
+        const hudHeatStars = document.getElementById("hudHeatStars");
+        const hudModeBadge = document.getElementById("hudModeBadge");
 
-      const player = {
-        x: canvas.width * 0.5,
-        y: canvas.height * 0.5,
-        vx: 0,
-        vy: 0,
-        angle: -Math.PI / 2,
-        score: 0,
-        heat: 1.0,
-      };
+        const hudRosterPanel = document.getElementById("hudRosterPanel");
+        const hudRoomCode = document.getElementById("hudRoomCode");
+        const hudRoomCount = document.getElementById("hudRoomCount");
+        const hudPingText = document.getElementById("hudPingText");
+        const hudRosterList = document.getElementById("hudRosterList");
+        const hudRelayBtn = document.getElementById("hudRelayBtn");
 
-      const peers = new Map(); // id -> { id, name, x, y, angle, vx, vy, score, heat, color }
+        const onlineLobbyBox = document.getElementById("onlineLobbyBox");
+        const lobbyRoomBadge = document.getElementById("lobbyRoomBadge");
+        const callsignInput = document.getElementById("callsignInput");
+        const roomCodeInput = document.getElementById("roomCodeInput");
+        const wsUrlInput = document.getElementById("wsUrlInput");
+        const lobbyStatusText = document.getElementById("lobbyStatusText");
 
-      const coins = [];
-      function spawnCoin() {
-        coins.push({
-          x: 60 + Math.random() * (canvas.width - 120),
-          y: 60 + Math.random() * (canvas.height - 120),
-          r: 9,
-        });
-      }
-      for (let i = 0; i < 10; i++) spawnCoin();
+        const finalScoreEl = document.getElementById("finalScore");
+        const finalCoinsEl = document.getElementById("finalCoins");
+        const bestScoreEl = document.getElementById("bestScore");
+        const gameOverReasonEl = document.getElementById("gameOverReason");
 
-      const cops = [
-        { x: 140, y: 120, vx: 0, vy: 0, angle: 0, speed: 155 },
-        {
-          x: canvas.width - 140,
-          y: canvas.height - 120,
-          vx: 0,
-          vy: 0,
-          angle: 0,
-          speed: 140,
-        },
-      ];
+        const openRelayModalBtn = document.getElementById("openRelayModalBtn");
+        const closeRelayModalBtn =
+          document.getElementById("closeRelayModalBtn");
+        const copyRelayBtn = document.getElementById("copyRelayBtn");
+        const relaySnippetCode = document.getElementById("relaySnippetCode");
+        const copyRelayStatus = document.getElementById("copyRelayStatus");
 
-      let socket = null;
-      let lastSyncSent = 0;
+        const startBtn = document.getElementById("startBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const backToModesBtn = document.getElementById("backToModesBtn");
+        const hudMenuBtn = document.getElementById("hudMenuBtn");
+        const muteBtn = document.getElementById("muteBtn");
+        const startMuteBtn = document.getElementById("startMuteBtn");
+        const iconSoundOn = document.getElementById("iconSoundOn");
+        const iconSoundOff = document.getElementById("iconSoundOff");
 
-      function setStatus(text, connected) {
-        statusText.textContent = text;
-        statusDot.classList.toggle("connected", Boolean(connected));
-      }
+        const modeButtons = Array.from(document.querySelectorAll(".mode-card"));
 
-      function updateRoomCount() {
-        const total =
-          socket && socket.readyState === WebSocket.OPEN ? peers.size + 1 : 1;
-        countLabel.textContent = String(total);
-      }
+        let viewWidth = window.innerWidth;
+        let viewHeight = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      function normalizeWsUrl(rawUrl) {
-        let url = String(rawUrl || "").trim();
-        if (!url) url = defaultWsUrl;
-        if (url.startsWith("https://")) url = "wss://" + url.slice(8);
-        if (url.startsWith("http://")) url = "ws://" + url.slice(7);
-        if (!url.startsWith("ws://") && !url.startsWith("wss://")) {
-          url = (location.protocol === "https:" ? "wss://" : "ws://") + url;
-        }
-        return url;
-      }
-
-      function connectMultiplayer() {
-        const wsUrl = normalizeWsUrl(relayInput.value);
-        const roomCode = (roomInput.value || "DRIFT1").trim().toUpperCase();
-        const playerName = (nameInput.value || "Driver").trim();
-
-        localStorage.setItem("gd_relay_url", wsUrl);
-        localStorage.setItem("gd_room_code", roomCode);
-        localStorage.setItem("gd_player_name", playerName);
-        relayInput.value = wsUrl;
-        roomInput.value = roomCode;
-
-        if (socket) {
-          socket.close();
-          socket = null;
+        function resizeCanvas() {
+          viewWidth = window.innerWidth;
+          viewHeight = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(viewWidth * dpr);
+          canvas.height = Math.floor(viewHeight * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        setStatus("Connecting...", false);
-        socket = new WebSocket(wsUrl);
+        // Optional live WebSocket bridge state & persistence keys
+        const STORAGE_WS_URL_KEY = "getaway_drift_railway_wss_url";
+        const STORAGE_ROOM_KEY = "getaway_drift_room_code";
+        const STORAGE_CALLSIGN_KEY = "getaway_drift_callsign";
 
-        socket.addEventListener("open", () => {
-          setStatus("Connected", true);
-          socket.send(
-            JSON.stringify({
-              type: "join",
-              room: roomCode,
-              name: playerName,
-            })
-          );
-        });
+        let liveSocket = null;
+        let liveRelayConnected = false;
+        let liveRoomPlayerCount = 1;
+        let currentRoomCode =
+          localStorage.getItem(STORAGE_ROOM_KEY) || "DRIFT9";
+        let currentCallsign =
+          localStorage.getItem(STORAGE_CALLSIGN_KEY) || "AceDriver";
+        let pendingTaunt = "";
 
-        socket.addEventListener("message", (event) => {
-          let msg;
+        callsignInput.value = currentCallsign;
+        roomCodeInput.value = currentRoomCode;
+        lobbyRoomBadge.textContent = currentRoomCode;
+        const originDefaultWs =
+          (location.protocol === "https:" ? "wss://" : "ws://") + location.host;
+        wsUrlInput.value =
+          localStorage.getItem(STORAGE_WS_URL_KEY) || originDefaultWs;
+
+        function normalizeRailwayWsUrl(rawInput) {
+          const trimmed = (rawInput || "").trim();
+          if (!trimmed) return "";
+          let normalized = trimmed;
+          if (/^https:\/\//i.test(normalized)) {
+            normalized = normalized.replace(/^https:\/\//i, "wss://");
+          } else if (/^http:\/\//i.test(normalized)) {
+            normalized = normalized.replace(/^http:\/\//i, "wss://");
+          } else if (
+            !/^wss:\/\//i.test(normalized) &&
+            !/^ws:\/\//i.test(normalized)
+          ) {
+            normalized = `wss://${normalized}`;
+          } else if (
+            /^ws:\/\//i.test(normalized) &&
+            normalized.includes(".up.railway.app")
+          ) {
+            normalized = normalized.replace(/^ws:\/\//i, "wss://");
+          }
+          return normalized.replace(/\/+$/, "");
+        }
+
+        function persistMultiplayerPrefs() {
+          currentRoomCode =
+            (roomCodeInput.value || "DRIFT9")
+              .trim()
+              .toUpperCase()
+              .replace(/[^A-Z0-9_-]/g, "")
+              .slice(0, 8) || "DRIFT9";
+          currentCallsign =
+            (callsignInput.value || "AceDriver").trim().slice(0, 14) ||
+            "AceDriver";
+          const normWs = normalizeRailwayWsUrl(wsUrlInput.value);
+
+          roomCodeInput.value = currentRoomCode;
+          callsignInput.value = currentCallsign;
+          if (normWs) {
+            wsUrlInput.value = normWs;
+          }
+          lobbyRoomBadge.textContent = currentRoomCode;
+          hudRoomCode.textContent = currentRoomCode;
+
           try {
-            msg = JSON.parse(event.data);
-          } catch {
+            localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
+            localStorage.setItem(STORAGE_CALLSIGN_KEY, currentCallsign);
+            localStorage.setItem(STORAGE_WS_URL_KEY, normWs);
+          } catch (_) {}
+
+          return normWs;
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        // =========================================================================
+        // 2. PROCEDURAL WEB AUDIO SOUND ENGINE
+        // =========================================================================
+        class SoundEngine {
+          constructor() {
+            this.ctx = null;
+            this.muted = false;
+            this.engineOsc = null;
+            this.engineGain = null;
+            this.driftGain = null;
+            this.driftFilter = null;
+            this.sirenOsc = null;
+            this.sirenGain = null;
+            this.sirenPhase = 0;
+            this.initialized = false;
+          }
+
+          init() {
+            if (this.initialized) {
+              if (this.ctx && this.ctx.state === "suspended") {
+                this.ctx.resume().catch(() => {});
+              }
+              return;
+            }
+
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return;
+
+              this.ctx = new AudioCtx();
+
+              this.engineOsc = this.ctx.createOscillator();
+              this.engineOsc.type = "sawtooth";
+              this.engineOsc.frequency.value = 55;
+
+              const engineLowpass = this.ctx.createBiquadFilter();
+              engineLowpass.type = "lowpass";
+              engineLowpass.frequency.value = 195;
+
+              this.engineGain = this.ctx.createGain();
+              this.engineGain.gain.value = 0.0001;
+
+              this.engineOsc.connect(engineLowpass);
+              engineLowpass.connect(this.engineGain);
+              this.engineGain.connect(this.ctx.destination);
+              this.engineOsc.start();
+
+              const bufferSize = this.ctx.sampleRate * 1.5;
+              const noiseBuffer = this.ctx.createBuffer(
+                1,
+                bufferSize,
+                this.ctx.sampleRate
+              );
+              const output = noiseBuffer.getChannelData(0);
+              for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+              }
+
+              const driftSource = this.ctx.createBufferSource();
+              driftSource.buffer = noiseBuffer;
+              driftSource.loop = true;
+
+              this.driftFilter = this.ctx.createBiquadFilter();
+              this.driftFilter.type = "bandpass";
+              this.driftFilter.frequency.value = 1350;
+              this.driftFilter.Q.value = 6.5;
+
+              this.driftGain = this.ctx.createGain();
+              this.driftGain.gain.value = 0.0001;
+
+              driftSource.connect(this.driftFilter);
+              this.driftFilter.connect(this.driftGain);
+              this.driftGain.connect(this.ctx.destination);
+              driftSource.start();
+
+              this.sirenOsc = this.ctx.createOscillator();
+              this.sirenOsc.type = "triangle";
+              this.sirenOsc.frequency.value = 640;
+
+              this.sirenGain = this.ctx.createGain();
+              this.sirenGain.gain.value = 0.0001;
+
+              this.sirenOsc.connect(this.sirenGain);
+              this.sirenGain.connect(this.ctx.destination);
+              this.sirenOsc.start();
+
+              this.initialized = true;
+            } catch (_) {}
+          }
+
+          setMuted(muteState) {
+            this.muted = muteState;
+            if (this.muted && this.ctx) {
+              const now = this.ctx.currentTime;
+              this.engineGain.gain.setTargetAtTime(0.0001, now, 0.04);
+              this.driftGain.gain.setTargetAtTime(0.0001, now, 0.04);
+              this.sirenGain.gain.setTargetAtTime(0.0001, now, 0.04);
+            }
+            this.syncMuteUI();
+          }
+
+          toggleMute() {
+            this.init();
+            this.setMuted(!this.muted);
+          }
+
+          syncMuteUI() {
+            if (this.muted) {
+              iconSoundOn.classList.add("hidden");
+              iconSoundOff.classList.remove("hidden");
+              startMuteBtn.textContent = "Sound: OFF";
+            } else {
+              iconSoundOn.classList.remove("hidden");
+              iconSoundOff.classList.add("hidden");
+              startMuteBtn.textContent = "Sound: ON";
+            }
+          }
+
+          updateContinuous(
+            dt,
+            isPlaying,
+            speedRatio,
+            driftIntensity,
+            activePoliceCount
+          ) {
+            if (!this.initialized || !this.ctx || this.ctx.state !== "running")
+              return;
+            const now = this.ctx.currentTime;
+
+            if (this.muted || !isPlaying) {
+              this.engineGain.gain.setTargetAtTime(0.0001, now, 0.06);
+              this.driftGain.gain.setTargetAtTime(0.0001, now, 0.06);
+              this.sirenGain.gain.setTargetAtTime(0.0001, now, 0.06);
+              return;
+            }
+
+            this.engineOsc.frequency.setTargetAtTime(
+              52 + speedRatio * 115,
+              now,
+              0.05
+            );
+            this.engineGain.gain.setTargetAtTime(
+              0.02 + speedRatio * 0.03,
+              now,
+              0.05
+            );
+
+            const clampedDrift = Math.max(0, Math.min(1, driftIntensity));
+            this.driftFilter.frequency.setTargetAtTime(
+              1150 + clampedDrift * 550,
+              now,
+              0.04
+            );
+            this.driftGain.gain.setTargetAtTime(
+              clampedDrift > 0.15 ? clampedDrift * 0.042 : 0.0001,
+              now,
+              0.04
+            );
+
+            if (activePoliceCount > 0) {
+              this.sirenPhase += dt * 5.2;
+              const wail = 620 + Math.sin(this.sirenPhase) * 190;
+              this.sirenOsc.frequency.setTargetAtTime(wail, now, 0.04);
+              const sirenVol = Math.min(
+                0.02,
+                0.007 + activePoliceCount * 0.0035
+              );
+              this.sirenGain.gain.setTargetAtTime(sirenVol, now, 0.08);
+            } else {
+              this.sirenGain.gain.setTargetAtTime(0.0001, now, 0.12);
+            }
+          }
+
+          playCrash(intensity = 0.7) {
+            if (this.muted || !this.initialized || !this.ctx) return;
+            try {
+              const now = this.ctx.currentTime;
+              const duration = 0.26;
+              const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+              const buffer = this.ctx.createBuffer(
+                1,
+                bufferSize,
+                this.ctx.sampleRate
+              );
+              const data = buffer.getChannelData(0);
+              for (let i = 0; i < bufferSize; i++) {
+                data[i] =
+                  (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+              }
+
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = buffer;
+
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(950, now);
+              filter.frequency.exponentialRampToValueAtTime(
+                140,
+                now + duration
+              );
+
+              const gain = this.ctx.createGain();
+              const vol = Math.max(0.05, Math.min(0.24, intensity * 0.22));
+              gain.gain.setValueAtTime(vol, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+              noise.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.ctx.destination);
+              noise.start(now);
+
+              const thud = this.ctx.createOscillator();
+              thud.type = "sine";
+              thud.frequency.setValueAtTime(125, now);
+              thud.frequency.exponentialRampToValueAtTime(34, now + 0.18);
+
+              const thudGain = this.ctx.createGain();
+              thudGain.gain.setValueAtTime(vol * 0.85, now);
+              thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+              thud.connect(thudGain);
+              thudGain.connect(this.ctx.destination);
+              thud.start(now);
+              thud.stop(now + 0.19);
+            } catch (_) {}
+          }
+
+          playCoin() {
+            if (this.muted || !this.initialized || !this.ctx) return;
+            try {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(880, now);
+              osc.frequency.setValueAtTime(1318.5, now + 0.065);
+
+              const gain = this.ctx.createGain();
+              gain.gain.setValueAtTime(0.075, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.2);
+            } catch (_) {}
+          }
+
+          playCopWrecked() {
+            if (this.muted || !this.initialized || !this.ctx) return;
+            this.playCrash(1.0);
+            try {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(320, now);
+              osc.frequency.exponentialRampToValueAtTime(90, now + 0.35);
+
+              const gain = this.ctx.createGain();
+              gain.gain.setValueAtTime(0.1, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.36);
+            } catch (_) {}
+          }
+        }
+
+        const sound = new SoundEngine();
+
+        // =========================================================================
+        // 3. KEYBOARD INPUT (ARROWS FOR P1, WASD FOR P2)
+        // =========================================================================
+        const keys = {
+          ArrowUp: false,
+          ArrowDown: false,
+          ArrowLeft: false,
+          ArrowRight: false,
+          KeyW: false,
+          KeyS: false,
+          KeyA: false,
+          KeyD: false,
+        };
+
+        const GAMEPLAY_CODES = new Set([
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+          "KeyW",
+          "KeyS",
+          "KeyA",
+          "KeyD",
+        ]);
+
+        let selectedMode = "2P_LOCAL"; // '2P_LOCAL' | 'SOLO_RIVALS' | 'ONLINE_MP'
+        let gameState = "MENU"; // 'MENU' | 'PLAYING' | 'GAMEOVER'
+
+        window.addEventListener(
+          "keydown",
+          (e) => {
+            if (GAMEPLAY_CODES.has(e.code)) {
+              if (gameState === "PLAYING") {
+                e.preventDefault();
+              }
+              keys[e.code] = true;
+              sound.init();
+            } else if (e.code === "KeyM") {
+              sound.toggleMute();
+            } else if (
+              e.code === "Enter" &&
+              gameState === "MENU" &&
+              relayModal.classList.contains("hidden")
+            ) {
+              startNewGame();
+            }
+          },
+          { passive: false }
+        );
+
+        window.addEventListener("keyup", (e) => {
+          if (GAMEPLAY_CODES.has(e.code)) {
+            keys[e.code] = false;
+          }
+        });
+
+        window.addEventListener("blur", () => {
+          Object.keys(keys).forEach((k) => {
+            keys[k] = false;
+          });
+        });
+
+        // =========================================================================
+        // 4. WORLD, PLAYERS, RIVAL RACERS, POLICE, TRAFFIC & PROPS
+        // =========================================================================
+        const BLOCK_SIZE = 540;
+        const ROAD_WIDTH = 176;
+        const LANE_OFFSET = 42;
+
+        let bestScore = Number(
+          localStorage.getItem("getaway_drift_mp_best") || "0"
+        );
+
+        const camera = {
+          x: 0,
+          y: 0,
+          shake: 0,
+        };
+
+        function createPlayerCar(id, label, x, y, palette) {
+          return {
+            id,
+            label,
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            angle: -Math.PI / 2,
+            speed: 0,
+            maxSpeed: 545,
+            reverseMaxSpeed: 210,
+            accel: 940,
+            brakeDecel: 1060,
+            reverseAccel: 590,
+            turnSpeed: 3.4,
+            lateralGrip: 4.2,
+            width: 28,
+            height: 50,
+            health: 100,
+            maxHealth: 100,
+            invulnTimer: 0,
+            driftTrailTimer: 0,
+            score: 0,
+            coins: 0,
+            driftIntensity: 0,
+            alive: true,
+            palette,
+          };
+        }
+
+        let players = [];
+        let rivalCars = [];
+        let trafficCars = [];
+        let policeCars = [];
+        let collectibles = [];
+        let destructibles = [];
+        let particles = [];
+        let skidMarks = [];
+        let floatingPopups = [];
+
+        let heat = 14;
+        let elapsedTime = 0;
+
+        let trafficSpawnTimer = 0;
+        let policeSpawnTimer = 0;
+        let rivalSpawnTimer = 0;
+        let coinSpawnTimer = 0;
+        let propSpawnTimer = 0;
+        let syncTickTimer = 0;
+
+        function hashCoords(gx, gy, salt = 0) {
+          let n =
+            Math.imul(gx, 374761393) +
+            Math.imul(gy, 668265263) +
+            Math.imul(salt, 1442695041);
+          n = (n ^ (n >>> 13)) >>> 0;
+          n = Math.imul(n, 1274126177) >>> 0;
+          return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+        }
+
+        function getHeatLevel() {
+          if (heat < 22) return 1;
+          if (heat < 44) return 2;
+          if (heat < 66) return 3;
+          if (heat < 86) return 4;
+          return 5;
+        }
+
+        function getAnchorCenter() {
+          const alive = players.filter((p) => p.alive);
+          if (alive.length === 0) {
+            return players[0]
+              ? { x: players[0].x, y: players[0].y }
+              : { x: 0, y: 0 };
+          }
+          let sx = 0;
+          let sy = 0;
+          for (const p of alive) {
+            sx += p.x;
+            sy += p.y;
+          }
+          return { x: sx / alive.length, y: sy / alive.length };
+        }
+
+        function resetEntities() {
+          const p1 = createPlayerCar("P1", "P1", -LANE_OFFSET, 0, {
+            body: "#f59e0b",
+            roof: "#fef08a",
+            accent: "#b45309",
+          });
+
+          players = [p1];
+
+          if (selectedMode === "2P_LOCAL") {
+            const p2 = createPlayerCar("P2", "P2", LANE_OFFSET, 0, {
+              body: "#06b6d4",
+              roof: "#cffafe",
+              accent: "#0e7490",
+            });
+            players.push(p2);
+          }
+
+          const center = getAnchorCenter();
+          camera.x = center.x;
+          camera.y = center.y;
+          camera.shake = 0;
+
+          heat = 15;
+          elapsedTime = 0;
+
+          rivalCars = [];
+          trafficCars = [];
+          policeCars = [];
+          collectibles = [];
+          destructibles = [];
+          particles = [];
+          skidMarks = [];
+          floatingPopups = [];
+
+          trafficSpawnTimer = 0.25;
+          policeSpawnTimer = 1.4;
+          rivalSpawnTimer = 0.5;
+          coinSpawnTimer = 0.2;
+          propSpawnTimer = 0.4;
+          syncTickTimer = 0;
+
+          for (let i = 0; i < 10; i++) {
+            spawnCoin(
+              center.x + (Math.random() - 0.5) * 140,
+              center.y - 160 - i * 105
+            );
+          }
+          for (let i = 0; i < 6; i++) {
+            spawnDestructible(true);
+          }
+          spawnTrafficCar(true);
+          spawnPoliceCar(true);
+
+          if (selectedMode === "SOLO_RIVALS") {
+            spawnRivalCar("ViperAI", "Rival Viper", "#ec4899", true);
+            spawnRivalCar("ApexAI", "Rival Apex", "#a855f7", true);
+          } else if (selectedMode === "ONLINE_MP") {
+            spawnRivalCar("PeerNova", "Nova [Peer]", "#38bdf8", true);
+            spawnRivalCar("PeerKuro", "Kuro [Peer]", "#34d399", true);
+            spawnRivalCar("PeerBlaze", "Blaze [Peer]", "#f43f5e", true);
+          }
+        }
+
+        function selectMode(mode) {
+          selectedMode = mode;
+          modeButtons.forEach((btn) => {
+            const active = btn.dataset.mode === mode;
+            btn.classList.toggle("border-2", active);
+            btn.classList.toggle(
+              "border-cyan-400/75",
+              active && mode === "2P_LOCAL"
+            );
+            btn.classList.toggle(
+              "border-amber-400/75",
+              active && mode === "SOLO_RIVALS"
+            );
+            btn.classList.toggle(
+              "border-indigo-400/75",
+              active && mode === "ONLINE_MP"
+            );
+            btn.classList.toggle("border-slate-700/80", !active);
+          });
+
+          onlineLobbyBox.classList.toggle("hidden", mode !== "ONLINE_MP");
+          legendP2Row.classList.toggle("hidden", mode !== "2P_LOCAL");
+        }
+
+        function connectWebSocketIfProvided() {
+          if (liveSocket) {
+            try {
+              liveSocket.close();
+            } catch (_) {}
+            liveSocket = null;
+          }
+          liveRelayConnected = false;
+          liveRoomPlayerCount = 1 + rivalCars.length;
+
+          const wsUrl = persistMultiplayerPrefs();
+          if (!wsUrl) {
+            lobbyStatusText.textContent = `Room ${currentRoomCode}: Local/simulated peer sync active for ${currentCallsign}.`;
             return;
           }
 
-          if (msg.type === "joined") {
-            roomLabel.textContent = msg.room;
-            peers.clear();
-            if (Array.isArray(msg.peers)) {
-              for (const p of msg.peers) {
-                peers.set(p.id, {
-                  id: p.id,
-                  name: p.name || "Driver",
-                  x: canvas.width * 0.5,
-                  y: canvas.height * 0.5,
-                  angle: 0,
-                  vx: 0,
-                  vy: 0,
-                  score: 0,
-                  heat: 1.0,
-                  color: "#f97316",
-                });
+          try {
+            liveSocket = new WebSocket(wsUrl);
+            lobbyStatusText.textContent = `Connecting via ${wsUrl} to Room ${currentRoomCode}...`;
+
+            liveSocket.onopen = () => {
+              liveRelayConnected = true;
+              lobbyStatusText.textContent = `Connected to Railway relay (${wsUrl}) in Room ${currentRoomCode}.`;
+              liveSocket.send(
+                JSON.stringify({
+                  type: "JOIN",
+                  room: currentRoomCode,
+                  id: currentCallsign,
+                  name: currentCallsign,
+                })
+              );
+            };
+
+            liveSocket.onmessage = (ev) => {
+              try {
+                const msg = JSON.parse(ev.data);
+                if (msg.type === "ROOM_INFO" && typeof msg.count === "number") {
+                  liveRoomPlayerCount = Math.max(1, msg.count);
+                  updateHUD();
+                  return;
+                }
+
+                if (
+                  msg.type === "STATE" &&
+                  msg.room === currentRoomCode &&
+                  msg.player &&
+                  msg.player.id !== currentCallsign
+                ) {
+                  let peer = rivalCars.find((r) => r.id === msg.player.id);
+                  if (!peer) {
+                    peer = {
+                      id: msg.player.id,
+                      label: msg.player.name || msg.player.id,
+                      x: typeof msg.player.x === "number" ? msg.player.x : 0,
+                      y: typeof msg.player.y === "number" ? msg.player.y : 0,
+                      targetX:
+                        typeof msg.player.x === "number" ? msg.player.x : 0,
+                      targetY:
+                        typeof msg.player.y === "number" ? msg.player.y : 0,
+                      vx: typeof msg.player.vx === "number" ? msg.player.vx : 0,
+                      vy: typeof msg.player.vy === "number" ? msg.player.vy : 0,
+                      angle:
+                        typeof msg.player.angle === "number"
+                          ? msg.player.angle
+                          : -Math.PI / 2,
+                      targetAngle:
+                        typeof msg.player.angle === "number"
+                          ? msg.player.angle
+                          : -Math.PI / 2,
+                      speed:
+                        typeof msg.player.speed === "number"
+                          ? msg.player.speed
+                          : 260,
+                      width: 28,
+                      height: 50,
+                      color: "#38bdf8",
+                      score:
+                        typeof msg.player.score === "number"
+                          ? msg.player.score
+                          : 0,
+                      heat:
+                        typeof msg.player.heat === "number"
+                          ? msg.player.heat
+                          : heat,
+                      taunt: msg.player.taunt || "",
+                      tauntTimer: msg.player.taunt ? 2.6 : 0,
+                      isRemoteLive: true,
+                    };
+                    rivalCars.push(peer);
+                  } else {
+                    if (typeof msg.player.x === "number")
+                      peer.targetX = msg.player.x;
+                    if (typeof msg.player.y === "number")
+                      peer.targetY = msg.player.y;
+                    if (typeof msg.player.vx === "number")
+                      peer.vx = msg.player.vx;
+                    if (typeof msg.player.vy === "number")
+                      peer.vy = msg.player.vy;
+                    if (typeof msg.player.angle === "number")
+                      peer.targetAngle = msg.player.angle;
+                    if (typeof msg.player.speed === "number")
+                      peer.speed = msg.player.speed;
+                    if (typeof msg.player.score === "number")
+                      peer.score = msg.player.score;
+                    if (typeof msg.player.heat === "number")
+                      peer.heat = msg.player.heat;
+                    if (msg.player.taunt) {
+                      peer.taunt = msg.player.taunt;
+                      peer.tauntTimer = 2.6;
+                    }
+                  }
+                }
+              } catch (_) {}
+            };
+
+            liveSocket.onclose = () => {
+              if (liveRelayConnected) {
+                liveRelayConnected = false;
+                lobbyStatusText.textContent = `Relay closed; using simulated peer fallback in Room ${currentRoomCode}.`;
+              }
+            };
+
+            liveSocket.onerror = () => {
+              liveRelayConnected = false;
+              lobbyStatusText.textContent = `Relay unreachable; falling back to simulated peer sync in Room ${currentRoomCode}.`;
+            };
+          } catch (_) {
+            liveRelayConnected = false;
+            lobbyStatusText.textContent = `Invalid relay URL; using simulated peer sync in Room ${currentRoomCode}.`;
+          }
+        }
+
+        function startNewGame() {
+          sound.init();
+          if (selectedMode === "ONLINE_MP") {
+            connectWebSocketIfProvided();
+          }
+          resetEntities();
+          gameState = "PLAYING";
+          startScreen.classList.add("hidden");
+          gameOverScreen.classList.add("hidden");
+          hud.classList.remove("hidden");
+          controlLegend.classList.remove("hidden");
+
+          hudP2Card.classList.toggle("hidden", selectedMode !== "2P_LOCAL");
+          hudRosterPanel.classList.toggle(
+            "hidden",
+            selectedMode !== "ONLINE_MP"
+          );
+          hudRelayBtn.classList.toggle("hidden", selectedMode !== "ONLINE_MP");
+
+          const modeLabels = {
+            "2P_LOCAL": "2P LOCAL (ARROWS + WASD)",
+            SOLO_RIVALS: "SOLO + RIVALS / POLICE",
+            ONLINE_MP: `ONLINE ROOM: ${currentRoomCode}`,
+          };
+          hudModeBadge.textContent = modeLabels[selectedMode] || selectedMode;
+          hudRoomCode.textContent = currentRoomCode;
+
+          updateHUD();
+        }
+
+        function returnToModeMenu() {
+          gameState = "MENU";
+          hud.classList.add("hidden");
+          controlLegend.classList.add("hidden");
+          gameOverScreen.classList.add("hidden");
+          startScreen.classList.remove("hidden");
+          sound.updateContinuous(0.016, false, 0, 0, 0);
+        }
+
+        function triggerGameOver(reasonText) {
+          if (gameState === "GAMEOVER") return;
+          gameState = "GAMEOVER";
+          sound.playCrash(1.0);
+          camera.shake = 16;
+
+          const center = getAnchorCenter();
+          spawnBurst(center.x, center.y, "#f97316", 28, 280);
+          spawnBurst(center.x, center.y, "#ef4444", 18, 210);
+
+          const totalScore = players.reduce((acc, p) => acc + p.score, 0);
+          const totalCoins = players.reduce((acc, p) => acc + p.coins, 0);
+          const finalVal = Math.floor(totalScore);
+
+          if (finalVal > bestScore) {
+            bestScore = finalVal;
+            localStorage.setItem("getaway_drift_mp_best", String(bestScore));
+          }
+
+          finalScoreEl.textContent = finalVal.toLocaleString();
+          finalCoinsEl.textContent = `$${totalCoins}`;
+          bestScoreEl.textContent = bestScore.toLocaleString();
+          gameOverReasonEl.textContent = reasonText;
+
+          hud.classList.add("hidden");
+          controlLegend.classList.add("hidden");
+          gameOverScreen.classList.remove("hidden");
+        }
+
+        // =========================================================================
+        // 5. SPAWNERS: TRAFFIC, POLICE, RIVAL/REMOTE CARS, COINS & CRATES
+        // =========================================================================
+        const TRAFFIC_PALETTES = [
+          { body: "#3b82f6", roof: "#93c5fd", accent: "#1d4ed8" },
+          { body: "#10b981", roof: "#6ee7b7", accent: "#047857" },
+          { body: "#f97316", roof: "#fdba74", accent: "#c2410c" },
+          { body: "#64748b", roof: "#cbd5e1", accent: "#334155" },
+        ];
+
+        function pickRoadPositionNear(anchor, minDist = 480, maxDist = 920) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = minDist + Math.random() * (maxDist - minDist);
+          const rx = anchor.x + Math.cos(angle) * dist;
+          const ry = anchor.y + Math.sin(angle) * dist;
+
+          const nearestGridX = Math.round(rx / BLOCK_SIZE) * BLOCK_SIZE;
+          const nearestGridY = Math.round(ry / BLOCK_SIZE) * BLOCK_SIZE;
+
+          if (Math.random() < 0.5) {
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            return {
+              x: rx,
+              y: nearestGridY + (dir > 0 ? LANE_OFFSET : -LANE_OFFSET),
+              angle: dir > 0 ? 0 : Math.PI,
+              speed: 145 + Math.random() * 85,
+            };
+          } else {
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            return {
+              x: nearestGridX + (dir > 0 ? -LANE_OFFSET : LANE_OFFSET),
+              y: ry,
+              angle: dir > 0 ? Math.PI / 2 : -Math.PI / 2,
+              speed: 145 + Math.random() * 85,
+            };
+          }
+        }
+
+        function spawnTrafficCar(nearStart = false) {
+          if (trafficCars.length >= 16) return;
+          const center = getAnchorCenter();
+          const pos = pickRoadPositionNear(
+            center,
+            nearStart ? 260 : 520,
+            nearStart ? 620 : 980
+          );
+          const palette =
+            TRAFFIC_PALETTES[
+              Math.floor(Math.random() * TRAFFIC_PALETTES.length)
+            ];
+
+          trafficCars.push({
+            x: pos.x,
+            y: pos.y,
+            angle: pos.angle,
+            speed: pos.speed,
+            width: 28,
+            height: 48,
+            palette,
+          });
+        }
+
+        function spawnPoliceCar(nearStart = false) {
+          const stars = getHeatLevel();
+          const maxCops = Math.min(
+            7,
+            1 + stars + (selectedMode === "2P_LOCAL" ? 1 : 0)
+          );
+          if (policeCars.length >= maxCops) return;
+
+          const center = getAnchorCenter();
+          const spawnAngle = Math.random() * Math.PI * 2;
+          const spawnDist = nearStart ? 420 : 620 + Math.random() * 240;
+          const px = center.x + Math.cos(spawnAngle) * spawnDist;
+          const py = center.y + Math.sin(spawnAngle) * spawnDist;
+
+          const copTopSpeed = 355 + stars * 32 + Math.random() * 25;
+          const copHealth = 55 + stars * 15;
+
+          policeCars.push({
+            x: px,
+            y: py,
+            vx: 0,
+            vy: 0,
+            angle: Math.atan2(center.y - py, center.x - px),
+            speed: copTopSpeed * 0.65,
+            maxSpeed: copTopSpeed,
+            width: 29,
+            height: 50,
+            health: copHealth,
+            maxHealth: copHealth,
+            sirenTimer: Math.random() * 10,
+            ramCooldown: 0,
+          });
+        }
+
+        function spawnRivalCar(id, label, color, nearStart = false) {
+          if (rivalCars.length >= 5) return;
+          const center = getAnchorCenter();
+          const pos = pickRoadPositionNear(
+            center,
+            nearStart ? 220 : 480,
+            nearStart ? 460 : 820
+          );
+
+          rivalCars.push({
+            id,
+            label,
+            x: pos.x,
+            y: pos.y,
+            angle: pos.angle,
+            speed: 310 + Math.random() * 90,
+            maxSpeed: 430,
+            width: 28,
+            height: 50,
+            color,
+            score: Math.floor(200 + Math.random() * 600),
+            taunt: "",
+            tauntTimer: 0,
+            aiTimer: Math.random() * 2,
+            isRemoteLive: false,
+          });
+        }
+
+        function spawnCoin(x, y) {
+          if (collectibles.length >= 36) return;
+          const isBigCash = Math.random() < 0.25;
+          collectibles.push({
+            x,
+            y,
+            radius: isBigCash ? 13 : 10,
+            value: isBigCash ? 25 : 10,
+            scoreBonus: isBigCash ? 150 : 60,
+            isBigCash,
+            bobPhase: Math.random() * Math.PI * 2,
+          });
+        }
+
+        function spawnDestructible(nearStart = false) {
+          if (destructibles.length >= 18) return;
+          const center = getAnchorCenter();
+          const pos = pickRoadPositionNear(
+            center,
+            nearStart ? 180 : 450,
+            nearStart ? 520 : 880
+          );
+          const isBarrel = Math.random() < 0.45;
+          destructibles.push({
+            x: pos.x,
+            y: pos.y,
+            radius: 14,
+            isBarrel,
+            color: isBarrel ? "#ef4444" : "#d97706",
+          });
+        }
+
+        function spawnBurst(x, y, color, count = 14, maxSpeed = 190) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 30 + Math.random() * maxSpeed;
+            const life = 0.28 + Math.random() * 0.35;
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              size: 2.5 + Math.random() * 4.5,
+              color,
+              life,
+              maxLife: life,
+            });
+          }
+        }
+
+        function addPopup(x, y, text, color = "#fbbf24") {
+          floatingPopups.push({
+            x,
+            y,
+            text,
+            color,
+            life: 0.85,
+            maxLife: 0.85,
+          });
+        }
+
+        // =========================================================================
+        // 6. PLAYER DRIVING, RIVAL/ONLINE SYNC, POLICE & COLLISIONS
+        // =========================================================================
+        function readPlayerInput(playerId) {
+          if (playerId === "P1") {
+            return {
+              up: keys.ArrowUp,
+              down: keys.ArrowDown,
+              left: keys.ArrowLeft,
+              right: keys.ArrowRight,
+            };
+          }
+          return {
+            up: keys.KeyW,
+            down: keys.KeyS,
+            left: keys.KeyA,
+            right: keys.KeyD,
+          };
+        }
+
+        function updatePlayers(dt) {
+          for (const p of players) {
+            if (!p.alive) continue;
+            if (p.invulnTimer > 0) {
+              p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+            }
+
+            const inp = readPlayerInput(p.id);
+            const forwardX = Math.cos(p.angle);
+            const forwardY = Math.sin(p.angle);
+            const rightX = -forwardY;
+            const rightY = forwardX;
+
+            let forwardSpeed = p.vx * forwardX + p.vy * forwardY;
+            let lateralSpeed = p.vx * rightX + p.vy * rightY;
+
+            if (inp.up) {
+              forwardSpeed += p.accel * dt;
+            }
+            if (inp.down) {
+              if (forwardSpeed > 25) {
+                forwardSpeed -= p.brakeDecel * dt;
+              } else {
+                forwardSpeed -= p.reverseAccel * dt;
               }
             }
-            updateRoomCount();
-          } else if (msg.type === "peer_joined") {
-            peers.set(msg.id, {
-              id: msg.id,
-              name: msg.name || "Driver",
-              x: canvas.width * 0.5,
-              y: canvas.height * 0.5,
-              angle: 0,
-              vx: 0,
-              vy: 0,
-              score: 0,
-              heat: 1.0,
-              color: "#f97316",
-            });
-            updateRoomCount();
-          } else if (msg.type === "peer_left") {
-            peers.delete(msg.id);
-            updateRoomCount();
-          } else if (msg.type === "state") {
-            const existing = peers.get(msg.id) || {
-              id: msg.id,
-              name: msg.name || "Driver",
-              color: msg.color || "#f97316",
-            };
-            peers.set(msg.id, {
-              ...existing,
-              name: msg.name || existing.name,
-              x: msg.x,
-              y: msg.y,
-              angle: msg.angle,
-              vx: msg.vx,
-              vy: msg.vy,
-              score: msg.score,
-              heat: msg.heat,
-              color: msg.color || existing.color,
-            });
-          } else if (msg.type === "error") {
-            setStatus(msg.message || "Room error", false);
+
+            if (!inp.up && !inp.down) {
+              forwardSpeed *= Math.pow(0.28, dt);
+              if (Math.abs(forwardSpeed) < 3) forwardSpeed = 0;
+            }
+
+            forwardSpeed = Math.max(
+              -p.reverseMaxSpeed,
+              Math.min(p.maxSpeed, forwardSpeed)
+            );
+
+            const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 130);
+            const reverseSign = forwardSpeed < -15 ? -1 : 1;
+            let steerInput = 0;
+            if (inp.left) steerInput -= 1;
+            if (inp.right) steerInput += 1;
+
+            const isDrifting =
+              Math.abs(steerInput) > 0 && Math.abs(forwardSpeed) > 205;
+            const turnRate =
+              p.turnSpeed *
+              (isDrifting ? 1.16 : 1.0) *
+              (0.28 + 0.72 * speedFactor);
+            p.angle += steerInput * turnRate * reverseSign * dt;
+
+            const grip = isDrifting ? p.lateralGrip * 0.56 : p.lateralGrip;
+            lateralSpeed *= Math.exp(-grip * dt);
+
+            const newFwdX = Math.cos(p.angle);
+            const newFwdY = Math.sin(p.angle);
+            const newRightX = -newFwdY;
+            const newRightY = newFwdX;
+
+            p.vx = newFwdX * forwardSpeed + newRightX * lateralSpeed;
+            p.vy = newFwdY * forwardSpeed + newRightY * lateralSpeed;
+            p.speed = Math.hypot(p.vx, p.vy);
+
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+
+            p.score += p.speed * dt * 0.08;
+            p.driftIntensity = Math.min(1, Math.abs(lateralSpeed) / 170);
+
+            if (p.driftIntensity > 0.25 && p.speed > 170) {
+              p.score += p.driftIntensity * 38 * dt;
+              p.driftTrailTimer -= dt;
+              if (p.driftTrailTimer <= 0) {
+                p.driftTrailTimer = 0.025;
+                const rearX = p.x - newFwdX * 16;
+                const rearY = p.y - newFwdY * 16;
+                skidMarks.push({
+                  x: rearX + newRightX * 10,
+                  y: rearY + newRightY * 10,
+                  angle: p.angle,
+                  alpha: 0.35,
+                });
+                skidMarks.push({
+                  x: rearX - newRightX * 10,
+                  y: rearY - newRightY * 10,
+                  angle: p.angle,
+                  alpha: 0.35,
+                });
+                if (skidMarks.length > 280) {
+                  skidMarks.splice(0, skidMarks.length - 280);
+                }
+              }
+            }
           }
-        });
 
-        socket.addEventListener("close", () => {
-          peers.clear();
-          roomLabel.textContent = "-";
-          updateRoomCount();
-          setStatus("Offline (Solo)", false);
-        });
-
-        socket.addEventListener("error", () => {
-          setStatus("Connection failed", false);
-        });
-      }
-
-      function disconnectMultiplayer() {
-        if (socket) {
-          socket.close();
-          socket = null;
-        }
-        peers.clear();
-        roomLabel.textContent = "-";
-        updateRoomCount();
-        setStatus("Offline (Solo)", false);
-      }
-
-      connectBtn.addEventListener("click", connectMultiplayer);
-      disconnectBtn.addEventListener("click", disconnectMultiplayer);
-
-      function sendState(now) {
-        if (!socket || socket.readyState !== WebSocket.OPEN) return;
-        if (now - lastSyncSent < 50) return; // ~20 updates/sec
-        lastSyncSent = now;
-
-        socket.send(
-          JSON.stringify({
-            type: "state",
-            x: Math.round(player.x),
-            y: Math.round(player.y),
-            angle: Number(player.angle.toFixed(3)),
-            vx: Math.round(player.vx),
-            vy: Math.round(player.vy),
-            score: player.score,
-            heat: Number(player.heat.toFixed(1)),
-            color: myColor,
-          })
-        );
-      }
-
-      function update(dt, now) {
-        const accel = 460;
-        const reverseAccel = 300;
-        const turnRate = 3.3;
-        const drag = 0.965;
-
-        const forwardInput =
-          (keys.has("ArrowUp") ? 1 : 0) - (keys.has("ArrowDown") ? 1 : 0);
-        const steerInput =
-          (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
-
-        const speed = Math.hypot(player.vx, player.vy);
-        const reverseFactor = forwardInput < 0 && speed < 40 ? -1 : 1;
-        if (speed > 12) {
-          player.angle += steerInput * turnRate * dt * reverseFactor;
-        }
-
-        if (forwardInput > 0) {
-          player.vx += Math.cos(player.angle) * accel * dt;
-          player.vy += Math.sin(player.angle) * accel * dt;
-        } else if (forwardInput < 0) {
-          player.vx -= Math.cos(player.angle) * reverseAccel * dt;
-          player.vy -= Math.sin(player.angle) * reverseAccel * dt;
-        }
-
-        player.vx *= Math.pow(drag, dt * 60);
-        player.vy *= Math.pow(drag, dt * 60);
-
-        player.x += player.vx * dt;
-        player.y += player.vy * dt;
-
-        // Arena bounds
-        const pad = 26;
-        if (player.x < pad) {
-          player.x = pad;
-          player.vx *= -0.4;
-        }
-        if (player.x > canvas.width - pad) {
-          player.x = canvas.width - pad;
-          player.vx *= -0.4;
-        }
-        if (player.y < pad) {
-          player.y = pad;
-          player.vy *= -0.4;
-        }
-        if (player.y > canvas.height - pad) {
-          player.y = canvas.height - pad;
-          player.vy *= -0.4;
-        }
-
-        // Coin pickups
-        for (let i = coins.length - 1; i >= 0; i--) {
-          const c = coins[i];
-          if (Math.hypot(player.x - c.x, player.y - c.y) < c.r + 18) {
-            coins.splice(i, 1);
-            player.score += Math.round(10 * player.heat);
-            player.heat = Math.min(3.0, player.heat + 0.1);
-            spawnCoin();
+          // Player-vs-Player bump in 2P Local mode
+          if (players.length === 2 && players[0].alive && players[1].alive) {
+            const p1 = players[0];
+            const p2 = players[1];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 35 && dist > 0.001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = (35 - dist) * 0.5;
+              p1.x -= nx * overlap;
+              p1.y -= ny * overlap;
+              p2.x += nx * overlap;
+              p2.y += ny * overlap;
+              p1.vx -= nx * 95;
+              p1.vy -= ny * 95;
+              p2.vx += nx * 95;
+              p2.vy += ny * 95;
+              sound.playCrash(0.45);
+              spawnBurst(
+                (p1.x + p2.x) * 0.5,
+                (p1.y + p2.y) * 0.5,
+                "#f8fafc",
+                7,
+                130
+              );
+            }
           }
-        }
 
-        // Police AI chase
-        for (const cop of cops) {
-          const dx = player.x - cop.x;
-          const dy = player.y - cop.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const desiredAngle = Math.atan2(dy, dx);
-          let diff = desiredAngle - cop.angle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          cop.angle += Math.sign(diff) * Math.min(Math.abs(diff), 2.2 * dt);
+          // Camera tracks active player(s) with smooth follow
+          const center = getAnchorCenter();
+          const leadX = center.x + (players[0]?.vx || 0) * 0.18;
+          const leadY = center.y + (players[0]?.vy || 0) * 0.18;
+          camera.x += (leadX - camera.x) * Math.min(1, dt * 8.5);
+          camera.y += (leadY - camera.y) * Math.min(1, dt * 8.5);
 
-          const chaseSpeed = cop.speed + (player.heat - 1) * 28;
-          cop.vx = Math.cos(cop.angle) * chaseSpeed;
-          cop.vy = Math.sin(cop.angle) * chaseSpeed;
-          cop.x += cop.vx * dt;
-          cop.y += cop.vy * dt;
-
-          if (dist < 30) {
-            player.score = Math.max(0, player.score - 25);
-            player.vx -= Math.cos(cop.angle) * 220;
-            player.vy -= Math.sin(cop.angle) * 220;
-            cop.x = 60 + Math.random() * (canvas.width - 120);
-            cop.y = 60 + Math.random() * (canvas.height - 120);
+          if (camera.shake > 0) {
+            camera.shake = Math.max(0, camera.shake - dt * 36);
           }
-        }
 
-        scoreLabel.textContent = String(player.score);
-        heatLabel.textContent = player.heat.toFixed(1) + "x";
-        sendState(now);
-      }
-
-      function drawCar(x, y, angle, color, label, isCop = false) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-
-        // Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.fillRect(-19, -10, 42, 24);
-
-        // Body
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.roundRect(-20, -12, 40, 24, 6);
-        ctx.fill();
-
-        // Windshield
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-4, -9, 12, 18);
-
-        if (isCop) {
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(-3, -10, 5, 9);
-          ctx.fillStyle = "#3b82f6";
-          ctx.fillRect(-3, 1, 5, 9);
-        }
-
-        ctx.restore();
-
-        if (label) {
-          ctx.fillStyle = "#e2e8f0";
-          ctx.font = "12px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(label, x, y - 20);
-        }
-      }
-
-      function draw(now) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Grid lines
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-        ctx.lineWidth = 1;
-        for (let x = 0; x < canvas.width; x += 48) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, canvas.height);
-          ctx.stroke();
-        }
-        for (let y = 0; y < canvas.height; y += 48) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(canvas.width, y);
-          ctx.stroke();
-        }
-
-        // Coins
-        for (const c of coins) {
-          ctx.fillStyle = "#facc15";
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#fef08a";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-
-        // Remote players
-        for (const p of peers.values()) {
-          drawCar(p.x, p.y, p.angle, p.color, p.name, false);
-        }
-
-        // Local player
-        drawCar(
-          player.x,
-          player.y,
-          player.angle,
-          myColor,
-          nameInput.value || "You",
-          false
-        );
-
-        // Cops
-        const flash = Math.floor(now / 140) % 2 === 0;
-        for (const cop of cops) {
-          drawCar(
-            cop.x,
-            cop.y,
-            cop.angle,
-            flash ? "#e2e8f0" : "#cbd5e1",
-            "POLICE",
-            true
+          // Continuous audio update for active player
+          const p1 = players[0];
+          const activeCops = policeCars.filter(
+            (c) => Math.hypot(c.x - camera.x, c.y - camera.y) < 750
+          ).length;
+          sound.updateContinuous(
+            dt,
+            gameState === "PLAYING" && Boolean(p1 && p1.alive),
+            p1 ? Math.min(1, p1.speed / p1.maxSpeed) : 0,
+            p1 ? p1.driftIntensity : 0,
+            activeCops
           );
+
+          // Broadcast state at ~20 Hz (every 50ms) when connected to live Railway WebSocket relay
+          syncTickTimer += dt;
+          if (syncTickTimer >= 0.05) {
+            syncTickTimer = 0;
+            if (
+              liveSocket &&
+              liveSocket.readyState === WebSocket.OPEN &&
+              players[0]
+            ) {
+              const actor = players[0];
+              const payload = {
+                type: "STATE",
+                room: currentRoomCode,
+                player: {
+                  id: currentCallsign,
+                  name: currentCallsign,
+                  x: Math.round(actor.x),
+                  y: Math.round(actor.y),
+                  vx: Math.round(actor.vx),
+                  vy: Math.round(actor.vy),
+                  angle: Number(actor.angle.toFixed(3)),
+                  speed: Math.round(actor.speed),
+                  score: Math.floor(actor.score),
+                  heat: Math.round(heat),
+                  taunt: pendingTaunt || undefined,
+                },
+              };
+              pendingTaunt = "";
+              liveSocket.send(JSON.stringify(payload));
+            }
+          }
+        }
+
+        function damagePlayer(
+          p,
+          amount,
+          hitX,
+          hitY,
+          knockX,
+          knockY,
+          reasonIfDead
+        ) {
+          if (!p || !p.alive || p.invulnTimer > 0 || gameState !== "PLAYING")
+            return;
+
+          p.health = Math.max(0, p.health - amount);
+          p.invulnTimer = 0.35;
+          camera.shake = Math.min(15, 5 + amount * 0.45);
+
+          p.vx += knockX;
+          p.vy += knockY;
+
+          sound.playCrash(Math.min(1, amount / 24));
+          spawnBurst(hitX, hitY, "#fb923c", 14, 210);
+          spawnBurst(hitX, hitY, "#f8fafc", 7, 150);
+
+          if (p.health <= 0) {
+            p.alive = false;
+            spawnBurst(p.x, p.y, "#ef4444", 24, 250);
+            const anyAlive = players.some((pl) => pl.alive);
+            if (!anyAlive) {
+              triggerGameOver(
+                reasonIfDead || "Your getaway ride was totaled in the chase!"
+              );
+            } else {
+              addPopup(p.x, p.y - 16, `${p.label} WRECKED!`, "#f87171");
+            }
+          }
+        }
+
+        function updateRivals(dt) {
+          if (selectedMode === "2P_LOCAL") return;
+
+          rivalSpawnTimer -= dt;
+          if (rivalSpawnTimer <= 0) {
+            rivalSpawnTimer = 3.2;
+            if (selectedMode === "SOLO_RIVALS" && rivalCars.length < 2) {
+              spawnRivalCar(
+                "Rival_" + Math.floor(Math.random() * 999),
+                "Rival Racer",
+                "#ec4899",
+                false
+              );
+            } else if (selectedMode === "ONLINE_MP" && rivalCars.length < 3) {
+              const names = ["DriftFox", "TurboJet", "Veloce"];
+              const colors = ["#38bdf8", "#34d399", "#f43f5e"];
+              const idx = rivalCars.length % names.length;
+              spawnRivalCar(
+                names[idx],
+                `${names[idx]} [Peer]`,
+                colors[idx],
+                false
+              );
+            }
+          }
+
+          const center = getAnchorCenter();
+          for (let i = rivalCars.length - 1; i >= 0; i--) {
+            const r = rivalCars[i];
+            if (r.tauntTimer > 0) {
+              r.tauntTimer = Math.max(0, r.tauntTimer - dt);
+              if (r.tauntTimer === 0) r.taunt = "";
+            }
+
+            if (!r.isRemoteLive) {
+              r.aiTimer -= dt;
+              if (r.aiTimer <= 0) {
+                r.aiTimer = 1.1 + Math.random() * 1.4;
+                r.targetAngle =
+                  Math.atan2(center.y - r.y, center.x - r.x) +
+                  (Math.random() - 0.5) * 1.5;
+              }
+              if (typeof r.targetAngle === "number") {
+                let diff = r.targetAngle - r.angle;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                r.angle += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
+              }
+              r.speed += (r.maxSpeed - r.speed) * Math.min(1, dt * 2.5);
+              r.vx = Math.cos(r.angle) * r.speed;
+              r.vy = Math.sin(r.angle) * r.speed;
+              r.x += r.vx * dt;
+              r.y += r.vy * dt;
+              r.score += r.speed * dt * 0.075;
+            } else {
+              const destX = typeof r.targetX === "number" ? r.targetX : r.x;
+              const destY = typeof r.targetY === "number" ? r.targetY : r.y;
+              const lerpFactor = Math.min(1, dt * 14);
+              r.x += (destX - r.x) * lerpFactor + (r.vx || 0) * dt * 0.25;
+              r.y += (destY - r.y) * lerpFactor + (r.vy || 0) * dt * 0.25;
+
+              if (typeof r.targetAngle === "number") {
+                let aDiff = r.targetAngle - r.angle;
+                while (aDiff > Math.PI) aDiff -= Math.PI * 2;
+                while (aDiff < -Math.PI) aDiff += Math.PI * 2;
+                r.angle += aDiff * Math.min(1, dt * 15);
+              }
+            }
+          }
+        }
+
+        function updateTraffic(dt) {
+          trafficSpawnTimer -= dt;
+          if (trafficSpawnTimer <= 0) {
+            trafficSpawnTimer = Math.max(0.55, 1.3 - getHeatLevel() * 0.11);
+            spawnTrafficCar(false);
+          }
+
+          for (let i = trafficCars.length - 1; i >= 0; i--) {
+            const car = trafficCars[i];
+            car.x += Math.cos(car.angle) * car.speed * dt;
+            car.y += Math.sin(car.angle) * car.speed * dt;
+
+            if (Math.hypot(car.x - camera.x, car.y - camera.y) > 1450) {
+              trafficCars.splice(i, 1);
+              continue;
+            }
+
+            for (const p of players) {
+              if (!p.alive) continue;
+              const dx = p.x - car.x;
+              const dy = p.y - car.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = 36;
+
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+
+                p.x += nx * overlap * 0.7;
+                p.y += ny * overlap * 0.7;
+                car.x -= nx * overlap * 0.3;
+                car.y -= ny * overlap * 0.3;
+
+                const impactSpeed = Math.hypot(
+                  p.vx - Math.cos(car.angle) * car.speed,
+                  p.vy - Math.sin(car.angle) * car.speed
+                );
+
+                if (impactSpeed > 130) {
+                  const dmg = Math.min(24, Math.round(impactSpeed * 0.042));
+                  damagePlayer(
+                    p,
+                    dmg,
+                    (p.x + car.x) * 0.5,
+                    (p.y + car.y) * 0.5,
+                    nx * 190,
+                    ny * 190,
+                    `${p.label} crashed into city traffic at high speed!`
+                  );
+                  heat = Math.min(100, heat + 5);
+                  car.x -= nx * 16;
+                  car.y -= ny * 16;
+                }
+              }
+            }
+          }
+        }
+
+        function updatePolice(dt) {
+          policeSpawnTimer -= dt;
+          if (policeSpawnTimer <= 0) {
+            const stars = getHeatLevel();
+            policeSpawnTimer = Math.max(1.4, 4.0 - stars * 0.48);
+            spawnPoliceCar(false);
+          }
+
+          for (let i = policeCars.length - 1; i >= 0; i--) {
+            const cop = policeCars[i];
+            cop.sirenTimer += dt * 14;
+            if (cop.ramCooldown > 0) {
+              cop.ramCooldown = Math.max(0, cop.ramCooldown - dt);
+            }
+
+            let targetPlayer = null;
+            let bestDist = Infinity;
+            for (const p of players) {
+              if (!p.alive) continue;
+              const d = Math.hypot(p.x - cop.x, p.y - cop.y);
+              if (d < bestDist) {
+                bestDist = d;
+                targetPlayer = p;
+              }
+            }
+
+            if (targetPlayer) {
+              const targetX = targetPlayer.x + targetPlayer.vx * 0.24;
+              const targetY = targetPlayer.y + targetPlayer.vy * 0.24;
+              const desiredAngle = Math.atan2(targetY - cop.y, targetX - cop.x);
+
+              let angleDiff = desiredAngle - cop.angle;
+              while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+              while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+              const copTurnRate = 2.85;
+              cop.angle += Math.max(
+                -copTurnRate * dt,
+                Math.min(copTurnRate * dt, angleDiff)
+              );
+            }
+
+            cop.speed += (cop.maxSpeed - cop.speed) * Math.min(1, dt * 3.2);
+            cop.vx = Math.cos(cop.angle) * cop.speed;
+            cop.vy = Math.sin(cop.angle) * cop.speed;
+
+            cop.x += cop.vx * dt;
+            cop.y += cop.vy * dt;
+
+            for (let j = i - 1; j >= 0; j--) {
+              const other = policeCars[j];
+              const pdx = cop.x - other.x;
+              const pdy = cop.y - other.y;
+              const pDist = Math.hypot(pdx, pdy);
+              if (pDist < 38 && pDist > 0.001) {
+                const push = (38 - pDist) * 0.5;
+                cop.x += (pdx / pDist) * push;
+                cop.y += (pdy / pDist) * push;
+                other.x -= (pdx / pDist) * push;
+                other.y -= (pdy / pDist) * push;
+              }
+            }
+
+            if (Math.hypot(cop.x - camera.x, cop.y - camera.y) > 1650) {
+              policeCars.splice(i, 1);
+              continue;
+            }
+
+            for (const p of players) {
+              if (!p.alive) continue;
+              const dx = p.x - cop.x;
+              const dy = p.y - cop.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = 37;
+
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+
+                p.x += nx * overlap * 0.55;
+                p.y += ny * overlap * 0.55;
+                cop.x -= nx * overlap * 0.45;
+                cop.y -= ny * overlap * 0.45;
+
+                const relSpeed = Math.hypot(p.vx - cop.vx, p.vy - cop.vy);
+                const playerHitsCopHard = p.speed > 285 && cop.ramCooldown <= 0;
+
+                if (playerHitsCopHard) {
+                  cop.health -= 34;
+                  cop.ramCooldown = 0.35;
+                  cop.speed *= 0.45;
+                  camera.shake = Math.max(camera.shake, 9);
+                  sound.playCrash(0.85);
+                  spawnBurst(
+                    (p.x + cop.x) * 0.5,
+                    (p.y + cop.y) * 0.5,
+                    "#38bdf8",
+                    16,
+                    230
+                  );
+
+                  if (cop.health <= 0) {
+                    p.score += 450;
+                    p.coins += 15;
+                    heat = Math.min(100, heat + 10);
+                    sound.playCopWrecked();
+                    spawnBurst(cop.x, cop.y, "#ef4444", 24, 260);
+                    spawnBurst(cop.x, cop.y, "#fbbf24", 16, 210);
+                    addPopup(cop.x, cop.y - 16, "TAKEDOWN +450", "#38bdf8");
+                    policeCars.splice(i, 1);
+                    break;
+                  } else {
+                    addPopup(cop.x, cop.y - 14, "SLAM!", "#fbbf24");
+                  }
+                } else if (relSpeed > 110 && cop.ramCooldown <= 0) {
+                  cop.ramCooldown = 0.45;
+                  const dmg = Math.min(
+                    22,
+                    Math.max(8, Math.round(relSpeed * 0.036))
+                  );
+                  damagePlayer(
+                    p,
+                    dmg,
+                    (p.x + cop.x) * 0.5,
+                    (p.y + cop.y) * 0.5,
+                    nx * 210,
+                    ny * 210,
+                    "Police interceptors boxed in your getaway team!"
+                  );
+                }
+              }
+            }
+          }
+        }
+
+        function updateCollectiblesDestructiblesAndParticles(dt) {
+          coinSpawnTimer -= dt;
+          if (coinSpawnTimer <= 0) {
+            coinSpawnTimer = 0.6;
+            const pos = pickRoadPositionNear(getAnchorCenter(), 220, 740);
+            spawnCoin(pos.x, pos.y);
+          }
+
+          propSpawnTimer -= dt;
+          if (propSpawnTimer <= 0) {
+            propSpawnTimer = 1.1;
+            spawnDestructible(false);
+          }
+
+          for (let i = collectibles.length - 1; i >= 0; i--) {
+            const c = collectibles[i];
+            c.bobPhase += dt * 5;
+
+            if (Math.hypot(c.x - camera.x, c.y - camera.y) > 1300) {
+              collectibles.splice(i, 1);
+              continue;
+            }
+
+            let collected = false;
+            for (const p of players) {
+              if (!p.alive) continue;
+              if (Math.hypot(p.x - c.x, p.y - c.y) < c.radius + 24) {
+                p.coins += c.value;
+                p.score += c.scoreBonus;
+                sound.playCoin();
+                spawnBurst(
+                  c.x,
+                  c.y,
+                  c.isBigCash ? "#34d399" : "#fbbf24",
+                  10,
+                  120
+                );
+                addPopup(
+                  c.x,
+                  c.y - 10,
+                  `${p.label} +$${c.value}`,
+                  c.isBigCash ? "#34d399" : "#fbbf24"
+                );
+                collected = true;
+                break;
+              }
+            }
+            if (collected) collectibles.splice(i, 1);
+          }
+
+          for (let i = destructibles.length - 1; i >= 0; i--) {
+            const d = destructibles[i];
+            if (Math.hypot(d.x - camera.x, d.y - camera.y) > 1350) {
+              destructibles.splice(i, 1);
+              continue;
+            }
+
+            let smashed = false;
+            for (const p of players) {
+              if (!p.alive) continue;
+              if (Math.hypot(p.x - d.x, p.y - d.y) < d.radius + 24) {
+                p.score += 110;
+                p.coins += d.isBarrel ? 15 : 8;
+                if (d.isBarrel) {
+                  p.health = Math.min(p.maxHealth, p.health + 8);
+                }
+                camera.shake = Math.max(camera.shake, 5.5);
+                sound.playCrash(0.55);
+                spawnBurst(d.x, d.y, d.color, 15, 190);
+                addPopup(
+                  d.x,
+                  d.y - 12,
+                  d.isBarrel ? "SMASH +$15 & +HP" : "CRATE +$8",
+                  "#fb923c"
+                );
+                smashed = true;
+                break;
+              }
+            }
+            if (smashed) destructibles.splice(i, 1);
+          }
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vx *= Math.pow(0.18, dt);
+            pt.vy *= Math.pow(0.18, dt);
+            pt.life -= dt;
+            if (pt.life <= 0) particles.splice(i, 1);
+          }
+
+          for (let i = floatingPopups.length - 1; i >= 0; i--) {
+            const pop = floatingPopups[i];
+            pop.y -= 36 * dt;
+            pop.life -= dt;
+            if (pop.life <= 0) floatingPopups.splice(i, 1);
+          }
+
+          for (let i = skidMarks.length - 1; i >= 0; i--) {
+            skidMarks[i].alpha -= dt * 0.045;
+            if (skidMarks[i].alpha <= 0.01) skidMarks.splice(i, 1);
+          }
+        }
+
+        // =========================================================================
+        // 7. RENDERING: CITY GRID, CARS, CRATES, SIRENS & HUD
+        // =========================================================================
+        function drawCity(camX, camY) {
+          const halfW = viewWidth / 2 + BLOCK_SIZE;
+          const halfH = viewHeight / 2 + BLOCK_SIZE;
+
+          const startGx = Math.floor((camX - halfW) / BLOCK_SIZE);
+          const endGx = Math.floor((camX + halfW) / BLOCK_SIZE);
+          const startGy = Math.floor((camY - halfH) / BLOCK_SIZE);
+          const endGy = Math.floor((camY + halfH) / BLOCK_SIZE);
+
+          ctx.fillStyle = "#181e29";
+          ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+          const halfRoad = ROAD_WIDTH / 2;
+          const curbMargin = 10;
+
+          for (let gy = startGy; gy <= endGy; gy++) {
+            const roadY = gy * BLOCK_SIZE - camY + viewHeight / 2;
+            ctx.fillStyle = "#202736";
+            ctx.fillRect(0, roadY - halfRoad, viewWidth, ROAD_WIDTH);
+
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, roadY - halfRoad + 4);
+            ctx.lineTo(viewWidth, roadY - halfRoad + 4);
+            ctx.moveTo(0, roadY + halfRoad - 4);
+            ctx.lineTo(viewWidth, roadY + halfRoad - 4);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.42)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([22, 22]);
+            ctx.lineDashOffset = camX;
+            ctx.beginPath();
+            ctx.moveTo(0, roadY);
+            ctx.lineTo(viewWidth, roadY);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (let gx = startGx; gx <= endGx; gx++) {
+            const roadX = gx * BLOCK_SIZE - camX + viewWidth / 2;
+            ctx.fillStyle = "#202736";
+            ctx.fillRect(roadX - halfRoad, 0, ROAD_WIDTH, viewHeight);
+
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(roadX - halfRoad + 4, 0);
+            ctx.lineTo(roadX - halfRoad + 4, viewHeight);
+            ctx.moveTo(roadX + halfRoad - 4, 0);
+            ctx.lineTo(roadX + halfRoad - 4, viewHeight);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.42)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([22, 22]);
+            ctx.lineDashOffset = camY;
+            ctx.beginPath();
+            ctx.moveTo(roadX, 0);
+            ctx.lineTo(roadX, viewHeight);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const blockSpan = BLOCK_SIZE - ROAD_WIDTH - curbMargin * 2;
+          for (let gx = startGx; gx <= endGx; gx++) {
+            for (let gy = startGy; gy <= endGy; gy++) {
+              const cellLeft =
+                gx * BLOCK_SIZE + halfRoad + curbMargin - camX + viewWidth / 2;
+              const cellTop =
+                gy * BLOCK_SIZE + halfRoad + curbMargin - camY + viewHeight / 2;
+              if (blockSpan <= 20) continue;
+
+              ctx.fillStyle = "#2b3446";
+              ctx.beginPath();
+              ctx.roundRect(cellLeft, cellTop, blockSpan, blockSpan, 10);
+              ctx.fill();
+
+              const r1 = hashCoords(gx, gy, 1);
+              const r2 = hashCoords(gx, gy, 2);
+              const pad = 16 + Math.floor(r1 * 14);
+              const roofW = Math.max(24, blockSpan - pad * 2);
+              const roofH = Math.max(24, blockSpan - pad * 2);
+
+              const roofColors = ["#1b2230", "#1e2636", "#232b3d", "#19202d"];
+              ctx.fillStyle = roofColors[Math.floor(r2 * roofColors.length)];
+              ctx.beginPath();
+              ctx.roundRect(cellLeft + pad, cellTop + pad, roofW, roofH, 7);
+              ctx.fill();
+
+              ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        function drawCarSprite(car, options = {}) {
+          const {
+            bodyColor = "#f59e0b",
+            roofColor = "#fef08a",
+            accentColor = "#b45309",
+            isPolice = false,
+            sirenTimer = 0,
+            blink = false,
+            badgeText = "",
+          } = options;
+
+          ctx.save();
+          ctx.translate(car.x, car.y);
+          ctx.rotate(car.angle + Math.PI / 2);
+
+          if (blink && Math.floor(performance.now() / 60) % 2 === 0) {
+            ctx.globalAlpha = 0.55;
+          }
+
+          const w = car.width;
+          const h = car.height;
+
+          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.beginPath();
+          ctx.roundRect(-w / 2 + 3, -h / 2 + 5, w, h, 7);
+          ctx.fill();
+
+          ctx.fillStyle = bodyColor;
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -h / 2, w, h, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.roundRect(-w / 2 + 4, -h / 2 + 10, w - 8, h * 0.56, 4);
+          ctx.fill();
+
+          ctx.fillStyle = roofColor;
+          ctx.beginPath();
+          ctx.roundRect(-w / 2 + 5, -h / 2 + 16, w - 10, h * 0.3, 3);
+          ctx.fill();
+
+          if (isPolice) {
+            const redActive = Math.sin(sirenTimer) >= 0;
+            ctx.fillStyle = redActive ? "#ef4444" : "#7f1d1d";
+            ctx.fillRect(-w / 2 + 4, -2, w / 2 - 4, 6);
+            ctx.fillStyle = !redActive ? "#3b82f6" : "#1e3a8a";
+            ctx.fillRect(0, -2, w / 2 - 4, 6);
+
+            ctx.save();
+            ctx.globalAlpha = 0.35;
+            ctx.fillStyle = redActive ? "#ef4444" : "#3b82f6";
+            ctx.beginPath();
+            ctx.arc(redActive ? -6 : 6, 1, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+            ctx.fillRect(-5, -h / 2 + 2, 3, h - 4);
+            ctx.fillRect(2, -h / 2 + 2, 3, h - 4);
+          }
+
+          ctx.fillStyle = "#fef9c3";
+          ctx.fillRect(-w / 2 + 3, -h / 2 - 1, 5, 3);
+          ctx.fillRect(w / 2 - 8, -h / 2 - 1, 5, 3);
+
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-w / 2 + 3, h / 2 - 2, 6, 3);
+          ctx.fillRect(w / 2 - 9, h / 2 - 2, 6, 3);
+
+          ctx.restore();
+
+          if (badgeText) {
+            ctx.save();
+            ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(9, 13, 22, 0.78)";
+            ctx.fillRect(car.x - 32, car.y - 42, 64, 15);
+            ctx.fillStyle = bodyColor;
+            ctx.fillText(badgeText, car.x, car.y - 31);
+            ctx.restore();
+          }
+        }
+
+        function renderScene() {
+          const shakeX =
+            camera.shake > 0 ? (Math.random() - 0.5) * camera.shake * 2 : 0;
+          const shakeY =
+            camera.shake > 0 ? (Math.random() - 0.5) * camera.shake * 2 : 0;
+          const camX = camera.x + shakeX;
+          const camY = camera.y + shakeY;
+
+          drawCity(camX, camY);
+
+          ctx.save();
+          ctx.translate(viewWidth / 2 - camX, viewHeight / 2 - camY);
+
+          for (let i = 0; i < skidMarks.length; i++) {
+            const s = skidMarks[i];
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.angle);
+            ctx.fillStyle = `rgba(9, 12, 18, ${s.alpha})`;
+            ctx.fillRect(-5, -2.5, 10, 5);
+            ctx.restore();
+          }
+
+          for (let i = 0; i < destructibles.length; i++) {
+            const d = destructibles[i];
+            ctx.save();
+            ctx.translate(d.x, d.y);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.beginPath();
+            ctx.arc(2, 3, d.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (d.isBarrel) {
+              ctx.fillStyle = "#ef4444";
+              ctx.strokeStyle = "#fecaca";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(0, 0, d.radius, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = "#d97706";
+              ctx.strokeStyle = "#fde68a";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.roundRect(-12, -12, 24, 24, 4);
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          for (let i = 0; i < collectibles.length; i++) {
+            const c = collectibles[i];
+            const bob = Math.sin(c.bobPhase) * 2.5;
+
+            ctx.save();
+            ctx.translate(c.x, c.y + bob);
+
+            ctx.fillStyle = c.isBigCash
+              ? "rgba(52, 211, 153, 0.24)"
+              : "rgba(251, 191, 36, 0.24)";
+            ctx.beginPath();
+            ctx.arc(0, 0, c.radius + 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (c.isBigCash) {
+              ctx.fillStyle = "#10b981";
+              ctx.strokeStyle = "#a7f3d0";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.roundRect(-12, -8, 24, 16, 4);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = "#ecfdf5";
+              ctx.font = "bold 10px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("$$", 0, 0.5);
+            } else {
+              ctx.fillStyle = "#fbbf24";
+              ctx.strokeStyle = "#fef3c7";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = "#78350f";
+              ctx.font = "bold 10px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("$", 0, 0.5);
+            }
+            ctx.restore();
+          }
+
+          for (let i = 0; i < trafficCars.length; i++) {
+            const car = trafficCars[i];
+            drawCarSprite(car, {
+              bodyColor: car.palette.body,
+              roofColor: car.palette.roof,
+              accentColor: car.palette.accent,
+            });
+          }
+
+          for (let i = 0; i < rivalCars.length; i++) {
+            const r = rivalCars[i];
+            drawCarSprite(r, {
+              bodyColor: r.color,
+              roofColor: "#f8fafc",
+              accentColor: "#1e293b",
+              badgeText: r.label,
+            });
+            if (r.taunt) {
+              ctx.save();
+              ctx.font = "bold 11px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillStyle = "#fef08a";
+              ctx.fillText(`"${r.taunt}"`, r.x, r.y - 50);
+              ctx.restore();
+            }
+          }
+
+          for (let i = 0; i < policeCars.length; i++) {
+            const cop = policeCars[i];
+            drawCarSprite(cop, {
+              bodyColor: "#f8fafc",
+              roofColor: "#1e293b",
+              accentColor: "#0f172a",
+              isPolice: true,
+              sirenTimer: cop.sirenTimer,
+            });
+
+            if (cop.health < cop.maxHealth) {
+              const bw = 34;
+              const ratio = Math.max(0, cop.health / cop.maxHealth);
+              ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+              ctx.fillRect(cop.x - bw / 2, cop.y - 34, bw, 4);
+              ctx.fillStyle = "#38bdf8";
+              ctx.fillRect(cop.x - bw / 2, cop.y - 34, bw * ratio, 4);
+            }
+          }
+
+          for (const p of players) {
+            if (!p.alive) continue;
+            drawCarSprite(p, {
+              bodyColor: p.palette.body,
+              roofColor: p.palette.roof,
+              accentColor: p.palette.accent,
+              blink: p.invulnTimer > 0,
+              badgeText:
+                selectedMode === "ONLINE_MP" && p.id === "P1"
+                  ? currentCallsign
+                  : p.label,
+            });
+          }
+
+          for (let i = 0; i < particles.length; i++) {
+            const pt = particles[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          for (let i = 0; i < floatingPopups.length; i++) {
+            const pop = floatingPopups[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+            ctx.font = 'bold 13px "Chakra Petch", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#090d16";
+            ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+            ctx.fillStyle = pop.color;
+            ctx.fillText(pop.text, pop.x, pop.y);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+
+        // =========================================================================
+        // 8. HUD SYNC, LIVE ROSTER & MAIN ANIMATION LOOP
+        // =========================================================================
+        function updateHUD() {
+          const p1 = players[0];
+          if (p1) {
+            hudP1Score.textContent = Math.floor(p1.score).toLocaleString();
+            hudP1Coins.textContent = String(p1.coins);
+            const hp1 = Math.max(
+              0,
+              Math.min(100, Math.round((p1.health / p1.maxHealth) * 100))
+            );
+            hudP1HealthText.textContent = `${hp1}%`;
+            hudP1HealthBar.style.width = `${hp1}%`;
+          }
+
+          const p2 = players[1];
+          if (p2 && selectedMode === "2P_LOCAL") {
+            hudP2Score.textContent = Math.floor(p2.score).toLocaleString();
+            hudP2Coins.textContent = String(p2.coins);
+            const hp2 = Math.max(
+              0,
+              Math.min(100, Math.round((p2.health / p2.maxHealth) * 100))
+            );
+            hudP2HealthText.textContent = `${hp2}%`;
+            hudP2HealthBar.style.width = `${hp2}%`;
+          }
+
+          const stars = getHeatLevel();
+          hudHeatStars.textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+          hudHeatBar.style.width = `${Math.max(6, Math.min(100, heat))}%`;
+
+          if (selectedMode === "ONLINE_MP" && p1) {
+            const ping = liveRelayConnected
+              ? 18 + Math.floor((Math.sin(elapsedTime * 2.4) + 1) * 7)
+              : 14 + Math.floor((Math.sin(elapsedTime * 2.4) + 1) * 9);
+            hudPingText.textContent = liveRelayConnected ? `${ping}ms` : "SIM";
+            const countDisplay = liveRelayConnected
+              ? liveRoomPlayerCount
+              : 1 + rivalCars.length;
+            hudRoomCount.textContent = `${countDisplay}/6`;
+
+            const entries = [
+              {
+                name: `${currentCallsign} (You)`,
+                pts: Math.floor(p1.score),
+                color: "text-amber-300",
+              },
+              ...rivalCars.map((r) => ({
+                name: r.label,
+                pts: Math.floor(r.score),
+                color: "text-indigo-200",
+              })),
+            ].sort((a, b) => b.pts - a.pts);
+
+            hudRosterList.innerHTML = entries
+              .map(
+                (e, idx) =>
+                  `<div class="flex justify-between gap-2"><span class="truncate ${
+                    e.color
+                  }">#${idx + 1} ${
+                    e.name
+                  }</span><span class="font-arcade tabular-nums">${
+                    e.pts
+                  }</span></div>`
+              )
+              .join("");
+          }
+        }
+
+        let lastTimestamp = performance.now();
+
+        function gameLoop(now) {
+          const rawDt = (now - lastTimestamp) / 1000;
+          lastTimestamp = now;
+          const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+          if (gameState === "PLAYING") {
+            elapsedTime += dt;
+            updatePlayers(dt);
+            updateRivals(dt);
+            updateTraffic(dt);
+            updatePolice(dt);
+            updateCollectiblesDestructiblesAndParticles(dt);
+            updateHUD();
+          } else {
+            camera.x += Math.cos(now * 0.0002) * 24 * dt;
+            camera.y += Math.sin(now * 0.0002) * 24 * dt;
+            updateCollectiblesDestructiblesAndParticles(dt);
+            sound.updateContinuous(dt, false, 0, 0, 0);
+          }
+
+          renderScene();
+          requestAnimationFrame(gameLoop);
+        }
+
+        modeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => selectMode(btn.dataset.mode));
+        });
+
+        document.getElementById("hostRoomBtn").addEventListener("click", () => {
+          const randCode = "DRIFT" + Math.floor(10 + Math.random() * 89);
+          roomCodeInput.value = randCode;
+          const normWs = persistMultiplayerPrefs();
+          lobbyStatusText.textContent = normWs
+            ? `Hosted Room ${randCode} on ${normWs}. Share code ${randCode} to connect.`
+            : `Hosted new room ${randCode}. Share code with friends or launch immediately.`;
+        });
+
+        document.getElementById("joinRoomBtn").addEventListener("click", () => {
+          const normWs = persistMultiplayerPrefs();
+          lobbyStatusText.textContent = normWs
+            ? `Joined Room ${currentRoomCode} via ${normWs} as ${currentCallsign}.`
+            : `Joined room ${currentRoomCode} as ${currentCallsign} (simulated fallback).`;
+        });
+
+        wsUrlInput.addEventListener("change", () => {
+          persistMultiplayerPrefs();
+        });
+
+        document.querySelectorAll(".taunt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tauntText = btn.dataset.taunt || "Drift!";
+            pendingTaunt = tauntText;
+            const p1 = players[0];
+            if (p1 && p1.alive) {
+              addPopup(
+                p1.x,
+                p1.y - 24,
+                `${currentCallsign}: ${tauntText}`,
+                "#fde047"
+              );
+            }
+            if (rivalCars[0]) {
+              rivalCars[0].taunt = tauntText;
+              rivalCars[0].tauntTimer = 2.4;
+            }
+            if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
+              liveSocket.send(
+                JSON.stringify({
+                  type: "STATE",
+                  room: currentRoomCode,
+                  player: {
+                    id: currentCallsign,
+                    name: currentCallsign,
+                    x: Math.round(p1?.x || 0),
+                    y: Math.round(p1?.y || 0),
+                    vx: Math.round(p1?.vx || 0),
+                    vy: Math.round(p1?.vy || 0),
+                    angle: Number((p1?.angle || -Math.PI / 2).toFixed(3)),
+                    speed: Math.round(p1?.speed || 0),
+                    score: Math.floor(p1?.score || 0),
+                    heat: Math.round(heat),
+                    taunt: tauntText,
+                  },
+                })
+              );
+              pendingTaunt = "";
+            }
+          });
+        });
+
+        const RELAY_FILES = {
+          server: `// server.js — Railway-Ready Node.js + ws Room Relay
+const http = require('http');
+const WebSocket = require('ws');
+
+const PORT = Number(process.env.PORT) || 8080;
+const rooms = new Map(); // roomCode -> Map<socket, playerMeta>
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/health' || req.url === '/') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, service: 'getaway-drift-relay', rooms: rooms.size }));
+    return;
+  }
+  res.writeHead(404);
+  res.end('Not found');
+});
+
+const wss = new WebSocket.Server({ server });
+
+function broadcastRoomInfo(code) {
+  const room = rooms.get(code);
+  if (!room) return;
+  const info = JSON.stringify({ type: 'ROOM_INFO', room: code, count: room.size });
+  for (const client of room.keys()) {
+    if (client.readyState === WebSocket.OPEN) client.send(info);
+  }
+}
+
+wss.on('connection', (ws) => {
+  let currentRoom = null;
+
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch (_) { return; }
+
+    if ((msg.type === 'JOIN' || msg.type === 'join') && msg.room) {
+      const code = String(msg.room).trim().toUpperCase().slice(0, 8);
+      if (!code) return;
+      if (currentRoom && rooms.has(currentRoom)) {
+        rooms.get(currentRoom).delete(ws);
+        broadcastRoomInfo(currentRoom);
+      }
+      if (!rooms.has(code)) rooms.set(code, new Map());
+      rooms.get(code).set(ws, { id: msg.id || msg.name || 'Driver' });
+      currentRoom = code;
+      broadcastRoomInfo(code);
+      return;
+    }
+
+    if (currentRoom && rooms.has(currentRoom)) {
+      const room = rooms.get(currentRoom);
+      const out = JSON.stringify({ ...msg, room: currentRoom });
+      for (const client of room.keys()) {
+        if (client !== ws && client.readyState === WebSocket.OPEN) {
+          client.send(out);
         }
       }
+    }
+  });
 
-      let lastTime = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt, now);
-        draw(now);
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
+  ws.on('close', () => {
+    if (currentRoom && rooms.has(currentRoom)) {
+      const room = rooms.get(currentRoom);
+      room.delete(ws);
+      if (room.size === 0) rooms.delete(currentRoom);
+      else broadcastRoomInfo(currentRoom);
+    }
+  });
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(\`Getaway Drift Relay running on 0.0.0.0:\${PORT}\`);
+});`,
+          package: `{
+  "name": "getaway-drift-relay",
+  "version": "1.0.0",
+  "description": "Railway-ready WebSocket room relay for Getaway Drift Multiplayer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}`,
+          appsscript: `// Google Apps Script (Code.gs) — Optional leaderboard & room registry
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Leaderboard')
+    || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Leaderboard');
+  sheet.appendRow([new Date(), payload.room || 'DRIFT9', payload.name, payload.score, payload.coins]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`,
+        };
+
+        let activeRelayTab = "server";
+        function renderRelayTab(tabKey) {
+          activeRelayTab = tabKey;
+          relaySnippetCode.textContent =
+            RELAY_FILES[tabKey] || RELAY_FILES.server;
+          document.querySelectorAll(".relay-tab-btn").forEach((btn) => {
+            const isActive = btn.dataset.relayTab === tabKey;
+            btn.className = isActive
+              ? "relay-tab-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              : "relay-tab-btn rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer";
+          });
+        }
+
+        document.querySelectorAll(".relay-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () =>
+            renderRelayTab(btn.dataset.relayTab)
+          );
+        });
+
+        function openRelay() {
+          renderRelayTab(activeRelayTab);
+          relayModal.classList.remove("hidden");
+          copyRelayStatus.textContent =
+            "Railway binds to 0.0.0.0 and process.env.PORT with GET /health.";
+        }
+        openRelayModalBtn.addEventListener("click", openRelay);
+        hudRelayBtn.addEventListener("click", openRelay);
+        closeRelayModalBtn.addEventListener("click", () =>
+          relayModal.classList.add("hidden")
+        );
+
+        copyRelayBtn.addEventListener("click", () => {
+          const text = relaySnippetCode.textContent || "";
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand("copy");
+            copyRelayStatus.textContent = `Copied ${activeRelayTab} snippet to clipboard!`;
+          } catch (_) {
+            copyRelayStatus.textContent =
+              "Select and copy the snippet manually.";
+          }
+          document.body.removeChild(temp);
+        });
+
+        startBtn.addEventListener("click", startNewGame);
+        restartBtn.addEventListener("click", startNewGame);
+        backToModesBtn.addEventListener("click", returnToModeMenu);
+        hudMenuBtn.addEventListener("click", returnToModeMenu);
+        muteBtn.addEventListener("click", () => sound.toggleMute());
+        startMuteBtn.addEventListener("click", () => sound.toggleMute());
+
+        selectMode("2P_LOCAL");
+        resetEntities();
+        sound.syncMuteUI();
+        requestAnimationFrame(gameLoop);
+      })();
     </script>
   </body>
 </html>
