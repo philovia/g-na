@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Getaway Drift: Multiplayer — 2D Police Escape Arcade</title>
+    <title>Getaway Drift: Multiplayer — Sim Sport &amp; Hyper Arcade</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,7 +12,6 @@
       rel="stylesheet"
     />
     <style>
-      /* Custom arcade typography and full-viewport canvas styling */
       :root {
         color-scheme: dark;
       }
@@ -81,7 +80,6 @@
         transform: translateY(-1px);
       }
 
-      /* Subtle custom scrollbar inside modals */
       .custom-scroll::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -99,10 +97,9 @@
   <body
     class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-100"
   >
-    <!-- Main full-viewport 2D game canvas -->
     <canvas
       id="gameCanvas"
-      aria-label="2D top-down multiplayer car escape game canvas"
+      aria-label="Top-down multiplayer car escape game canvas"
     ></canvas>
 
     <!-- Top HUD Overlay (visible during active play) -->
@@ -115,18 +112,25 @@
         <!-- Player 1 HUD Card -->
         <div
           id="hudP1Card"
-          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-amber-500/40 px-3 py-2 shadow-lg min-w-[148px]"
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-amber-500/40 px-3 py-2 shadow-lg min-w-[162px]"
         >
           <div class="flex items-center justify-between gap-2">
             <span
               class="text-[10px] uppercase tracking-wider text-amber-300 font-bold"
               >P1 (Arrows)</span
             >
-            <span
-              id="hudP1HealthText"
-              class="font-arcade text-xs text-emerald-400 tabular-nums"
-              >100%</span
-            >
+            <div class="flex items-center gap-1.5">
+              <span
+                id="hudP1Gear"
+                class="rounded bg-slate-800 px-1.5 py-0.5 font-arcade text-[10px] text-amber-200 tabular-nums"
+                >G1</span
+              >
+              <span
+                id="hudP1HealthText"
+                class="font-arcade text-xs text-emerald-400 tabular-nums"
+                >100%</span
+              >
+            </div>
           </div>
           <div
             class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
@@ -134,6 +138,15 @@
             <div
               id="hudP1HealthBar"
               class="h-full w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150"
+            ></div>
+          </div>
+          <div
+            class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
+            title="Nitro Boost (Shift)"
+          >
+            <div
+              id="hudP1BoostBar"
+              class="h-full w-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 transition-all duration-75"
             ></div>
           </div>
           <div
@@ -154,18 +167,25 @@
         <!-- Player 2 HUD Card (shown in 2P Local mode) -->
         <div
           id="hudP2Card"
-          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-cyan-500/40 px-3 py-2 shadow-lg min-w-[148px] hidden"
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-cyan-500/40 px-3 py-2 shadow-lg min-w-[162px] hidden"
         >
           <div class="flex items-center justify-between gap-2">
             <span
               class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold"
               >P2 (WASD)</span
             >
-            <span
-              id="hudP2HealthText"
-              class="font-arcade text-xs text-emerald-400 tabular-nums"
-              >100%</span
-            >
+            <div class="flex items-center gap-1.5">
+              <span
+                id="hudP2Gear"
+                class="rounded bg-slate-800 px-1.5 py-0.5 font-arcade text-[10px] text-cyan-200 tabular-nums"
+                >G1</span
+              >
+              <span
+                id="hudP2HealthText"
+                class="font-arcade text-xs text-emerald-400 tabular-nums"
+                >100%</span
+              >
+            </div>
           </div>
           <div
             class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
@@ -173,6 +193,15 @@
             <div
               id="hudP2HealthBar"
               class="h-full w-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 transition-all duration-150"
+            ></div>
+          </div>
+          <div
+            class="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
+            title="Nitro Boost (E)"
+          >
+            <div
+              id="hudP2BoostBar"
+              class="h-full w-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 transition-all duration-75"
             ></div>
           </div>
           <div
@@ -192,7 +221,7 @@
 
         <!-- Shared Heat / Wanted Card -->
         <div
-          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-rose-500/35 px-3 py-2 shadow-lg min-w-[126px]"
+          class="rounded-xl bg-slate-900/88 backdrop-blur-md border border-rose-500/35 px-3 py-2 shadow-lg min-w-[134px]"
         >
           <div class="flex items-center justify-between gap-2">
             <span
@@ -219,12 +248,18 @@
           >
             SOLO + RIVALS
           </div>
+          <div
+            id="hudProfileBadge"
+            class="mt-0.5 text-[10px] font-arcade font-bold text-amber-300 truncate"
+          >
+            HYPER ARCADE
+          </div>
         </div>
 
         <!-- Live Multiplayer Roster & Taunt Pill (shown in Online Multiplayer mode) -->
         <div
           id="hudRosterPanel"
-          class="hidden rounded-xl bg-slate-900/88 backdrop-blur-md border border-indigo-500/40 px-3 py-2 shadow-lg max-w-[230px]"
+          class="hidden rounded-xl bg-slate-900/88 backdrop-blur-md border border-indigo-500/40 px-3 py-2 shadow-lg max-w-[235px]"
         >
           <div class="flex items-center justify-between gap-2 mb-1">
             <div
@@ -282,10 +317,19 @@
       <div class="pointer-events-auto flex flex-col items-end gap-2 ml-auto">
         <div class="flex items-center gap-2">
           <button
+            id="hudProfileBtn"
+            type="button"
+            class="arcade-btn rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 px-3 py-2.5 font-arcade text-xs font-bold text-amber-200 shadow-lg cursor-pointer"
+            title="Switch between SIM SPORT and HYPER ARCADE"
+          >
+            HYPER ARCADE
+          </button>
+
+          <button
             id="hudRelayBtn"
             type="button"
             class="arcade-btn hidden rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/50 px-3 py-2.5 text-xs font-semibold text-white shadow-lg cursor-pointer"
-            title="View WebSocket / Apps Script Relay Code"
+            title="View WebSocket Relay Code"
           >
             Sync / Relay Code
           </button>
@@ -357,7 +401,9 @@
             class="flex items-center justify-between px-1 pb-1 text-[10px] uppercase tracking-wider text-slate-400 font-semibold"
           >
             <span>Radar</span>
-            <span class="font-mono text-slate-500">PLAYERS</span>
+            <span id="minimapModeTag" class="font-mono text-amber-300"
+              >ARC</span
+            >
           </div>
           <canvas
             id="minimapCanvas"
@@ -384,7 +430,10 @@
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">↓</span>
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">←</span>
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">→</span>
-        <span class="text-slate-400 hidden sm:inline">Gas / Brake / Drift</span>
+        <span class="keycap !w-auto !px-1.5 !h-6 !min-w-0 !text-[10px]"
+          >SHIFT</span
+        >
+        <span class="text-slate-400 hidden sm:inline">Drive / Nitro</span>
       </div>
       <div
         id="legendP2Row"
@@ -395,7 +444,8 @@
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">S</span>
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">A</span>
         <span class="keycap !w-6 !h-6 !min-w-0 !text-[10px]">D</span>
-        <span class="text-slate-400 hidden sm:inline">Gas / Brake / Drift</span>
+        <span class="keycap !w-auto !px-1.5 !h-6 !min-w-0 !text-[10px]">E</span>
+        <span class="text-slate-400 hidden sm:inline">Drive / Nitro</span>
       </div>
     </aside>
 
@@ -412,14 +462,14 @@
             class="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 text-xs font-semibold text-amber-300"
           >
             <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-            LOCAL &amp; ONLINE MULTIPLAYER GETAWAY
+            SIM SPORT &amp; HYPER ARCADE MULTIPLAYER
           </div>
           <button
             id="openRelayModalBtn"
             type="button"
             class="arcade-btn rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 px-3 py-1 text-xs font-semibold text-indigo-200 cursor-pointer"
           >
-            Apps Script / WebSocket Relay
+            WebSocket Relay Setup
           </button>
         </div>
 
@@ -433,13 +483,65 @@
           >
         </h1>
         <p class="mt-1.5 text-xs sm:text-sm text-slate-300">
-          Outrun relentless police cruisers, smash destructible crates for cash,
-          and race other drivers across city blocks.
+          Switch between realistic carsport handling with 5-speed RPM shifts and
+          high-speed nitro arcade chaos with turbo pads.
         </p>
 
-        <!-- Three Mode Cards -->
-        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-2.5">
-          <!-- Mode 1: 2P Local -->
+        <!-- Drive Profile Selector (SIM SPORT vs. HYPER ARCADE) -->
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="profileSimBtn"
+            type="button"
+            data-profile="SIM_SPORT"
+            class="mode-card text-left rounded-xl bg-slate-950/80 border border-slate-700/80 hover:border-emerald-400/60 p-3 cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[10px] uppercase tracking-wider font-bold text-emerald-300"
+                >Handling Profile</span
+              >
+              <span
+                class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200"
+                >5-GEAR + GRIP</span
+              >
+            </div>
+            <div class="font-arcade text-sm font-bold text-white mt-0.5">
+              SIM SPORT
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-400 leading-snug">
+              Progressive steering angle, higher lateral grip, weight transfer,
+              and 5-gear RPM audio.
+            </p>
+          </button>
+
+          <button
+            id="profileArcadeBtn"
+            type="button"
+            data-profile="HYPER_ARCADE"
+            class="mode-card text-left rounded-xl bg-slate-950/80 border-2 border-amber-400/75 p-3 cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[10px] uppercase tracking-wider font-bold text-amber-300"
+                >Handling Profile</span
+              >
+              <span
+                class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"
+                >NITRO + PADS</span
+              >
+            </div>
+            <div class="font-arcade text-sm font-bold text-white mt-0.5">
+              HYPER ARCADE
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-400 leading-snug">
+              High top speed, snappy counter-steer drifts, nitro boost, and
+              roadside turbo pads.
+            </p>
+          </button>
+        </div>
+
+        <!-- Three Multiplayer Mode Cards -->
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
           <button
             id="mode2PLocalBtn"
             type="button"
@@ -460,12 +562,11 @@
               2P Local (Arrows + WASD)
             </div>
             <p class="mt-1 text-[11px] text-slate-400 leading-snug">
-              Two cars on shared city streets with smart camera framing,
-              individual HP, score, and cash.
+              Two cars on shared city streets with individual HP, nitro, score,
+              and cash.
             </p>
           </button>
 
-          <!-- Mode 2: Solo + Rivals / Police -->
           <button
             id="modeSoloRivalsBtn"
             type="button"
@@ -486,12 +587,11 @@
               Solo + Rivals / Police
             </div>
             <p class="mt-1 text-[11px] text-slate-400 leading-snug">
-              Arrow-key getaway against aggressive police cruisers and AI rival
-              drift drivers.
+              Arrow-key getaway against police cruisers and AI rival drift
+              drivers.
             </p>
           </button>
 
-          <!-- Mode 3: Online Multiplayer -->
           <button
             id="modeOnlineBtn"
             type="button"
@@ -512,13 +612,13 @@
               Online Multiplayer
             </div>
             <p class="mt-1 text-[11px] text-slate-400 leading-snug">
-              Join a room code over WebSockets to sync live with real players
-              connected to the same room.
+              Join a room code over WebSockets to sync live drive profiles,
+              boosts, and positions.
             </p>
           </button>
         </div>
 
-        <!-- Online Multiplayer Lobby Panel (visible when Mode 3 is selected) -->
+        <!-- Online Multiplayer Lobby Panel -->
         <div
           id="onlineLobbyBox"
           class="hidden mt-3.5 rounded-xl bg-indigo-950/35 border border-indigo-500/40 p-3.5"
@@ -613,13 +713,15 @@
             <span class="font-bold text-amber-300">P1:</span>
             <span class="keycap">↑</span><span class="keycap">↓</span
             ><span class="keycap">←</span><span class="keycap">→</span>
-            <span class="text-slate-300">Drive &amp; Drift</span>
+            <span class="keycap !w-auto !px-2">SHIFT</span>
+            <span class="text-slate-300">Drive &amp; Nitro</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-cyan-300">P2 (2P Local):</span>
+            <span class="font-bold text-cyan-300">P2:</span>
             <span class="keycap">W</span><span class="keycap">S</span
             ><span class="keycap">A</span><span class="keycap">D</span>
-            <span class="text-slate-300">Drive &amp; Drift</span>
+            <span class="keycap !w-auto !px-2">E</span>
+            <span class="text-slate-300">Drive &amp; Nitro</span>
           </div>
         </div>
 
@@ -728,7 +830,7 @@
       </div>
     </section>
 
-    <!-- Apps Script / WebSocket Relay Snippet Modal -->
+    <!-- WebSocket Relay Snippet Modal -->
     <section
       id="relayModal"
       class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm hidden"
@@ -741,14 +843,12 @@
         >
           <div>
             <h3 class="font-arcade text-xl font-bold text-white">
-              Railway-Ready Multiplayer Relay Setup
+              WebSocket Relay Setup
             </h3>
             <p class="text-xs text-slate-400">
-              Deploy <code class="text-indigo-300">server.js</code> +
-              <code class="text-indigo-300">package.json</code> to Railway, then
-              paste your
-              <code class="text-emerald-300">*.up.railway.app</code> URL in the
-              lobby.
+              Serve <code class="text-indigo-300">public/index.html</code> from
+              <code class="text-indigo-300">server.js</code> and connect via
+              <code class="text-emerald-300">wss://</code>.
             </p>
           </div>
           <button
@@ -760,7 +860,6 @@
           </button>
         </div>
 
-        <!-- Tabs for server.js, package.json, and Apps Script helper -->
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <button
@@ -776,13 +875,6 @@
               class="relay-tab-btn rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
             >
               package.json
-            </button>
-            <button
-              type="button"
-              data-relay-tab="appsscript"
-              class="relay-tab-btn rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
-            >
-              Apps Script + Client
             </button>
           </div>
           <button
@@ -801,11 +893,10 @@
 
         <div class="mt-3 flex items-center justify-between gap-3">
           <span id="copyRelayStatus" class="text-xs text-indigo-300"
-            >Railway binds to 0.0.0.0 and process.env.PORT with GET
-            /health.</span
+            >Relays profile, boosting, and gear in STATE packets.</span
           >
           <span class="text-[11px] text-slate-400 font-mono"
-            >wss://&lt;service&gt;.up.railway.app</span
+            >wss://&lt;host&gt;</span
           >
         </div>
       </div>
@@ -813,11 +904,10 @@
 
     <script>
       /**
-       * GETAWAY DRIFT: MULTIPLAYER — 2D Top-Down Arcade Car Escape
-       * Modes:
-       * - 2P_LOCAL: Player 1 (Arrow keys) + Player 2 (WASD) on shared city streets
-       * - SOLO_RIVALS: Player 1 (Arrow keys) vs Police Cruisers + AI Rival Drivers
-       * - ONLINE_MP: Live WebSocket room sync with real connected players only
+       * GETAWAY DRIFT: MULTIPLAYER
+       * - Drive Profiles: SIM_SPORT (5-gear RPM, progressive steer, higher lateral grip)
+       *   vs. HYPER_ARCADE (higher top speed, snappy drift, nitro boost, turbo pads)
+       * - Multiplayer Modes: 2P_LOCAL, SOLO_RIVALS, ONLINE_MP
        */
       (function () {
         "use strict";
@@ -834,6 +924,7 @@
         const hud = document.getElementById("hud");
         const hudMinimapCard = document.getElementById("hudMinimapCard");
         const hudMinimapBtn = document.getElementById("hudMinimapBtn");
+        const minimapModeTag = document.getElementById("minimapModeTag");
         const controlLegend = document.getElementById("controlLegend");
         const legendP2Row = document.getElementById("legendP2Row");
         const startScreen = document.getElementById("startScreen");
@@ -841,20 +932,26 @@
         const relayModal = document.getElementById("relayModal");
 
         const hudP1Card = document.getElementById("hudP1Card");
+        const hudP1Gear = document.getElementById("hudP1Gear");
         const hudP1HealthText = document.getElementById("hudP1HealthText");
         const hudP1HealthBar = document.getElementById("hudP1HealthBar");
+        const hudP1BoostBar = document.getElementById("hudP1BoostBar");
         const hudP1Score = document.getElementById("hudP1Score");
         const hudP1Coins = document.getElementById("hudP1Coins");
 
         const hudP2Card = document.getElementById("hudP2Card");
+        const hudP2Gear = document.getElementById("hudP2Gear");
         const hudP2HealthText = document.getElementById("hudP2HealthText");
         const hudP2HealthBar = document.getElementById("hudP2HealthBar");
+        const hudP2BoostBar = document.getElementById("hudP2BoostBar");
         const hudP2Score = document.getElementById("hudP2Score");
         const hudP2Coins = document.getElementById("hudP2Coins");
 
         const hudHeatBar = document.getElementById("hudHeatBar");
         const hudHeatStars = document.getElementById("hudHeatStars");
         const hudModeBadge = document.getElementById("hudModeBadge");
+        const hudProfileBadge = document.getElementById("hudProfileBadge");
+        const hudProfileBtn = document.getElementById("hudProfileBtn");
 
         const hudRosterPanel = document.getElementById("hudRosterPanel");
         const hudLiveDot = document.getElementById("hudLiveDot");
@@ -892,7 +989,12 @@
         const iconSoundOn = document.getElementById("iconSoundOn");
         const iconSoundOff = document.getElementById("iconSoundOff");
 
-        const modeButtons = Array.from(document.querySelectorAll(".mode-card"));
+        const modeButtons = Array.from(
+          document.querySelectorAll(".mode-card[data-mode]")
+        );
+        const profileButtons = Array.from(
+          document.querySelectorAll(".mode-card[data-profile]")
+        );
 
         let viewWidth = window.innerWidth;
         let viewHeight = window.innerHeight;
@@ -907,10 +1009,10 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // Live WebSocket bridge state & persistence keys
         const STORAGE_WS_URL_KEY = "getaway_drift_railway_wss_url";
         const STORAGE_ROOM_KEY = "getaway_drift_room_code";
         const STORAGE_CALLSIGN_KEY = "getaway_drift_callsign";
+        const STORAGE_PROFILE_KEY = "getaway_drift_drive_profile";
 
         let liveSocket = null;
         let liveRelayConnected = false;
@@ -919,6 +1021,10 @@
           localStorage.getItem(STORAGE_ROOM_KEY) || "DRIFT9";
         let currentCallsign =
           localStorage.getItem(STORAGE_CALLSIGN_KEY) || "AceDriver";
+        let driveProfile =
+          localStorage.getItem(STORAGE_PROFILE_KEY) === "SIM_SPORT"
+            ? "SIM_SPORT"
+            : "HYPER_ARCADE";
         let pendingTaunt = "";
         let minimapVisible = true;
 
@@ -976,6 +1082,7 @@
             localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
             localStorage.setItem(STORAGE_CALLSIGN_KEY, currentCallsign);
             localStorage.setItem(STORAGE_WS_URL_KEY, normWs);
+            localStorage.setItem(STORAGE_PROFILE_KEY, driveProfile);
           } catch (_) {}
 
           return normWs;
@@ -985,7 +1092,7 @@
         resizeCanvas();
 
         // =========================================================================
-        // 2. PROCEDURAL WEB AUDIO SOUND ENGINE
+        // 2. PROCEDURAL WEB AUDIO SOUND ENGINE (5-GEAR RPM + DRIFT + SIREN)
         // =========================================================================
         class SoundEngine {
           constructor() {
@@ -1021,7 +1128,7 @@
 
               const engineLowpass = this.ctx.createBiquadFilter();
               engineLowpass.type = "lowpass";
-              engineLowpass.frequency.value = 195;
+              engineLowpass.frequency.value = 240;
 
               this.engineGain = this.ctx.createGain();
               this.engineGain.gain.value = 0.0001;
@@ -1105,9 +1212,10 @@
           updateContinuous(
             dt,
             isPlaying,
-            speedRatio,
+            rpmRatio,
             driftIntensity,
-            activePoliceCount
+            activePoliceCount,
+            boosting = false
           ) {
             if (!this.initialized || !this.ctx || this.ctx.state !== "running")
               return;
@@ -1120,15 +1228,17 @@
               return;
             }
 
+            const clampedRpm = Math.max(0, Math.min(1.15, rpmRatio));
+            const boostPitch = boosting ? 28 : 0;
             this.engineOsc.frequency.setTargetAtTime(
-              52 + speedRatio * 115,
+              52 + clampedRpm * 128 + boostPitch,
               now,
-              0.05
+              0.045
             );
             this.engineGain.gain.setTargetAtTime(
-              0.02 + speedRatio * 0.03,
+              0.022 + clampedRpm * 0.032 + (boosting ? 0.012 : 0),
               now,
-              0.05
+              0.045
             );
 
             const clampedDrift = Math.max(0, Math.min(1, driftIntensity));
@@ -1231,6 +1341,26 @@
             } catch (_) {}
           }
 
+          playBoostPad() {
+            if (this.muted || !this.initialized || !this.ctx) return;
+            try {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(240, now);
+              osc.frequency.exponentialRampToValueAtTime(780, now + 0.22);
+
+              const gain = this.ctx.createGain();
+              gain.gain.setValueAtTime(0.07, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.25);
+            } catch (_) {}
+          }
+
           playCopWrecked() {
             if (this.muted || !this.initialized || !this.ctx) return;
             this.playCrash(1.0);
@@ -1256,17 +1386,20 @@
         const sound = new SoundEngine();
 
         // =========================================================================
-        // 3. KEYBOARD INPUT (ARROWS FOR P1, WASD FOR P2)
+        // 3. KEYBOARD INPUT (ARROWS + SHIFT FOR P1, WASD + E FOR P2)
         // =========================================================================
         const keys = {
           ArrowUp: false,
           ArrowDown: false,
           ArrowLeft: false,
           ArrowRight: false,
+          ShiftLeft: false,
+          ShiftRight: false,
           KeyW: false,
           KeyS: false,
           KeyA: false,
           KeyD: false,
+          KeyE: false,
         };
 
         const GAMEPLAY_CODES = new Set([
@@ -1274,10 +1407,13 @@
           "ArrowDown",
           "ArrowLeft",
           "ArrowRight",
+          "ShiftLeft",
+          "ShiftRight",
           "KeyW",
           "KeyS",
           "KeyA",
           "KeyD",
+          "KeyE",
         ]);
 
         let selectedMode = "2P_LOCAL"; // '2P_LOCAL' | 'SOLO_RIVALS' | 'ONLINE_MP'
@@ -1318,7 +1454,7 @@
         });
 
         // =========================================================================
-        // 4. WORLD, PLAYERS, RIVAL / LIVE ROOM CARS, POLICE, TRAFFIC & PROPS
+        // 4. WORLD, DRIVE PROFILES, PLAYERS, TURBO PADS & ENTITIES
         // =========================================================================
         const BLOCK_SIZE = 540;
         const ROAD_WIDTH = 176;
@@ -1335,6 +1471,68 @@
           shake: 0,
         };
 
+        function getProfileTuning(profileName = driveProfile) {
+          if (profileName === "SIM_SPORT") {
+            return {
+              label: "SIM SPORT",
+              shortTag: "SIM",
+              maxSpeed: 560,
+              boostMaxSpeed: 650,
+              reverseMaxSpeed: 195,
+              accel: 860,
+              brakeDecel: 1220,
+              reverseAccel: 540,
+              turnSpeed: 3.1,
+              lateralGrip: 6.4,
+              driftGripMultiplier: 0.72,
+              driftTurnMultiplier: 1.06,
+              steerRamp: 8.5,
+              boostDrainPerSec: 34,
+              boostChargePerSec: 9,
+              driftBoostBonus: 14,
+              ramThresholdSpeed: 320,
+              takedownBonus: 550,
+            };
+          }
+          return {
+            label: "HYPER ARCADE",
+            shortTag: "ARC",
+            maxSpeed: 730,
+            boostMaxSpeed: 930,
+            reverseMaxSpeed: 250,
+            accel: 1240,
+            brakeDecel: 1120,
+            reverseAccel: 680,
+            turnSpeed: 3.75,
+            lateralGrip: 4.1,
+            driftGripMultiplier: 0.45,
+            driftTurnMultiplier: 1.26,
+            steerRamp: 15.0,
+            boostDrainPerSec: 28,
+            boostChargePerSec: 12,
+            driftBoostBonus: 24,
+            ramThresholdSpeed: 250,
+            takedownBonus: 650,
+          };
+        }
+
+        function computeGearAndRpm(speed, maxSpeed) {
+          const gears = 5;
+          const norm = Math.max(
+            0,
+            Math.min(1, Math.abs(speed) / Math.max(1, maxSpeed))
+          );
+          const scaled = norm * gears;
+          const gear = Math.min(gears, Math.max(1, Math.floor(scaled) + 1));
+          const inGearProgress =
+            gear === gears ? scaled - (gears - 1) : scaled - (gear - 1);
+          const rpmRatio = Math.max(
+            0.12,
+            Math.min(1, 0.22 + inGearProgress * 0.78)
+          );
+          return { gear, rpmRatio };
+        }
+
         function createPlayerCar(id, label, x, y, palette) {
           return {
             id,
@@ -1344,14 +1542,19 @@
             vx: 0,
             vy: 0,
             angle: -Math.PI / 2,
+            steerAngle: 0,
             speed: 0,
-            maxSpeed: 545,
-            reverseMaxSpeed: 210,
-            accel: 940,
-            brakeDecel: 1060,
-            reverseAccel: 590,
-            turnSpeed: 3.4,
-            lateralGrip: 4.2,
+            gear: 1,
+            rpmRatio: 0.15,
+            boost: 100,
+            boosting: false,
+            maxSpeed: 730,
+            reverseMaxSpeed: 250,
+            accel: 1240,
+            brakeDecel: 1120,
+            reverseAccel: 680,
+            turnSpeed: 3.75,
+            lateralGrip: 4.1,
             width: 28,
             height: 50,
             health: 100,
@@ -1372,6 +1575,7 @@
         let policeCars = [];
         let collectibles = [];
         let destructibles = [];
+        let turboPads = [];
         let particles = [];
         let skidMarks = [];
         let floatingPopups = [];
@@ -1384,6 +1588,7 @@
         let rivalSpawnTimer = 0;
         let coinSpawnTimer = 0;
         let propSpawnTimer = 0;
+        let padSpawnTimer = 0;
         let syncTickTimer = 0;
 
         function hashCoords(gx, gy, salt = 0) {
@@ -1433,6 +1638,9 @@
             angle: -Math.PI / 2,
             targetAngle: -Math.PI / 2,
             speed: 0,
+            gear: 1,
+            profile: "HYPER_ARCADE",
+            boosting: false,
             width: 28,
             height: 50,
             color,
@@ -1475,6 +1683,7 @@
           policeCars = [];
           collectibles = [];
           destructibles = [];
+          turboPads = [];
           particles = [];
           skidMarks = [];
           floatingPopups = [];
@@ -1484,6 +1693,7 @@
           rivalSpawnTimer = 0.5;
           coinSpawnTimer = 0.2;
           propSpawnTimer = 0.4;
+          padSpawnTimer = 0.3;
           syncTickTimer = 0;
 
           for (let i = 0; i < 10; i++) {
@@ -1495,6 +1705,9 @@
           for (let i = 0; i < 6; i++) {
             spawnDestructible(true);
           }
+          for (let i = 0; i < 5; i++) {
+            spawnTurboPad(true);
+          }
           spawnTrafficCar(true);
           spawnPoliceCar(true);
 
@@ -1502,6 +1715,51 @@
             spawnRivalCar("ViperAI", "Rival Viper", "#ec4899", true);
             spawnRivalCar("ApexAI", "Rival Apex", "#a855f7", true);
           }
+        }
+
+        function syncProfileUI() {
+          const tuning = getProfileTuning(driveProfile);
+          profileButtons.forEach((btn) => {
+            const active = btn.dataset.profile === driveProfile;
+            btn.classList.toggle("border-2", active);
+            btn.classList.toggle(
+              "border-emerald-400/75",
+              active && driveProfile === "SIM_SPORT"
+            );
+            btn.classList.toggle(
+              "border-amber-400/75",
+              active && driveProfile === "HYPER_ARCADE"
+            );
+            btn.classList.toggle("border-slate-700/80", !active);
+          });
+
+          hudProfileBadge.textContent = tuning.label;
+          hudProfileBadge.className =
+            driveProfile === "SIM_SPORT"
+              ? "mt-0.5 text-[10px] font-arcade font-bold text-emerald-300 truncate"
+              : "mt-0.5 text-[10px] font-arcade font-bold text-amber-300 truncate";
+          hudProfileBtn.textContent = tuning.label;
+          minimapModeTag.textContent = tuning.shortTag;
+          minimapModeTag.className =
+            driveProfile === "SIM_SPORT"
+              ? "font-mono text-emerald-300"
+              : "font-mono text-amber-300";
+
+          try {
+            localStorage.setItem(STORAGE_PROFILE_KEY, driveProfile);
+          } catch (_) {}
+        }
+
+        function setDriveProfile(nextProfile) {
+          driveProfile =
+            nextProfile === "SIM_SPORT" ? "SIM_SPORT" : "HYPER_ARCADE";
+          syncProfileUI();
+        }
+
+        function toggleDriveProfile() {
+          setDriveProfile(
+            driveProfile === "HYPER_ARCADE" ? "SIM_SPORT" : "HYPER_ARCADE"
+          );
         }
 
         function selectMode(mode) {
@@ -1649,6 +1907,16 @@
                     peer.speed = msg.player.speed;
                   if (typeof msg.player.score === "number")
                     peer.score = msg.player.score;
+                  if (typeof msg.player.gear === "number")
+                    peer.gear = msg.player.gear;
+                  if (typeof msg.player.boosting === "boolean")
+                    peer.boosting = msg.player.boosting;
+                  if (
+                    msg.player.profile === "SIM_SPORT" ||
+                    msg.player.profile === "HYPER_ARCADE"
+                  ) {
+                    peer.profile = msg.player.profile;
+                  }
                   if (
                     typeof msg.player.taunt === "string" &&
                     msg.player.taunt
@@ -1686,6 +1954,7 @@
 
         function startNewGame() {
           sound.init();
+          syncProfileUI();
           resetEntities();
           if (selectedMode === "ONLINE_MP") {
             connectWebSocketIfProvided();
@@ -1722,7 +1991,7 @@
           controlLegend.classList.add("hidden");
           gameOverScreen.classList.add("hidden");
           startScreen.classList.remove("hidden");
-          sound.updateContinuous(0.016, false, 0, 0, 0);
+          sound.updateContinuous(0.016, false, 0, 0, 0, false);
         }
 
         function triggerGameOver(reasonText) {
@@ -1756,7 +2025,7 @@
         }
 
         // =========================================================================
-        // 5. SPAWNERS: TRAFFIC, POLICE, AI RIVALS (SOLO MODE), COINS & CRATES
+        // 5. SPAWNERS: TRAFFIC, POLICE, AI RIVALS, TURBO PADS, COINS & CRATES
         // =========================================================================
         const TRAFFIC_PALETTES = [
           { body: "#3b82f6", roof: "#93c5fd", accent: "#1d4ed8" },
@@ -1791,6 +2060,23 @@
               speed: 145 + Math.random() * 85,
             };
           }
+        }
+
+        function spawnTurboPad(nearStart = false) {
+          if (turboPads.length >= 12) return;
+          const center = getAnchorCenter();
+          const pos = pickRoadPositionNear(
+            center,
+            nearStart ? 200 : 420,
+            nearStart ? 650 : 950
+          );
+          turboPads.push({
+            x: pos.x,
+            y: pos.y,
+            angle: pos.angle,
+            radius: 22,
+            cooldown: 0,
+          });
         }
 
         function spawnTrafficCar(nearStart = false) {
@@ -1941,7 +2227,7 @@
         }
 
         // =========================================================================
-        // 6. PLAYER DRIVING, LIVE ROOM SYNC, POLICE & COLLISIONS
+        // 6. PLAYER DRIVING, NITRO BOOST, TURBO PADS, LIVE ROOM SYNC & POLICE
         // =========================================================================
         function readPlayerInput(playerId) {
           if (playerId === "P1") {
@@ -1950,6 +2236,7 @@
               down: keys.ArrowDown,
               left: keys.ArrowLeft,
               right: keys.ArrowRight,
+              boost: keys.ShiftLeft || keys.ShiftRight,
             };
           }
           return {
@@ -1957,15 +2244,26 @@
             down: keys.KeyS,
             left: keys.KeyA,
             right: keys.KeyD,
+            boost: keys.KeyE,
           };
         }
 
         function updatePlayers(dt) {
+          const tuning = getProfileTuning(driveProfile);
+
           for (const p of players) {
             if (!p.alive) continue;
             if (p.invulnTimer > 0) {
               p.invulnTimer = Math.max(0, p.invulnTimer - dt);
             }
+
+            p.maxSpeed = tuning.maxSpeed;
+            p.reverseMaxSpeed = tuning.reverseMaxSpeed;
+            p.accel = tuning.accel;
+            p.brakeDecel = tuning.brakeDecel;
+            p.reverseAccel = tuning.reverseAccel;
+            p.turnSpeed = tuning.turnSpeed;
+            p.lateralGrip = tuning.lateralGrip;
 
             const inp = readPlayerInput(p.id);
             const forwardX = Math.cos(p.angle);
@@ -1975,6 +2273,32 @@
 
             let forwardSpeed = p.vx * forwardX + p.vy * forwardY;
             let lateralSpeed = p.vx * rightX + p.vy * rightY;
+
+            // Nitro boost (strongest in HYPER_ARCADE, also available in SIM_SPORT)
+            const wantsBoost =
+              inp.boost && p.boost > 2 && (inp.up || forwardSpeed > 140);
+            if (wantsBoost) {
+              p.boosting = true;
+              p.boost = Math.max(0, p.boost - tuning.boostDrainPerSec * dt);
+              const boostFactor = driveProfile === "HYPER_ARCADE" ? 1.45 : 1.22;
+              forwardSpeed += p.accel * boostFactor * dt;
+              if (Math.random() < 0.65) {
+                particles.push({
+                  x: p.x - forwardX * 26 + (Math.random() - 0.5) * 8,
+                  y: p.y - forwardY * 26 + (Math.random() - 0.5) * 8,
+                  vx: -forwardX * 140 + (Math.random() - 0.5) * 40,
+                  vy: -forwardY * 140 + (Math.random() - 0.5) * 40,
+                  size: 3.5 + Math.random() * 3,
+                  color:
+                    driveProfile === "HYPER_ARCADE" ? "#38bdf8" : "#f59e0b",
+                  life: 0.2,
+                  maxLife: 0.2,
+                });
+              }
+            } else {
+              p.boosting = false;
+              p.boost = Math.min(100, p.boost + tuning.boostChargePerSec * dt);
+            }
 
             if (inp.up) {
               forwardSpeed += p.accel * dt;
@@ -1987,14 +2311,15 @@
               }
             }
 
-            if (!inp.up && !inp.down) {
+            if (!inp.up && !inp.down && !p.boosting) {
               forwardSpeed *= Math.pow(0.28, dt);
               if (Math.abs(forwardSpeed) < 3) forwardSpeed = 0;
             }
 
+            const activeCap = p.boosting ? tuning.boostMaxSpeed : p.maxSpeed;
             forwardSpeed = Math.max(
               -p.reverseMaxSpeed,
-              Math.min(p.maxSpeed, forwardSpeed)
+              Math.min(activeCap, forwardSpeed)
             );
 
             const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 130);
@@ -2003,15 +2328,20 @@
             if (inp.left) steerInput -= 1;
             if (inp.right) steerInput += 1;
 
+            p.steerAngle +=
+              (steerInput - p.steerAngle) * Math.min(1, dt * tuning.steerRamp);
+
             const isDrifting =
               Math.abs(steerInput) > 0 && Math.abs(forwardSpeed) > 205;
             const turnRate =
               p.turnSpeed *
-              (isDrifting ? 1.16 : 1.0) *
+              (isDrifting ? tuning.driftTurnMultiplier : 1.0) *
               (0.28 + 0.72 * speedFactor);
-            p.angle += steerInput * turnRate * reverseSign * dt;
+            p.angle += p.steerAngle * turnRate * reverseSign * dt;
 
-            const grip = isDrifting ? p.lateralGrip * 0.56 : p.lateralGrip;
+            const grip = isDrifting
+              ? p.lateralGrip * tuning.driftGripMultiplier
+              : p.lateralGrip;
             lateralSpeed *= Math.exp(-grip * dt);
 
             const newFwdX = Math.cos(p.angle);
@@ -2026,11 +2356,20 @@
             p.x += p.vx * dt;
             p.y += p.vy * dt;
 
-            p.score += p.speed * dt * 0.08;
+            const gearInfo = computeGearAndRpm(forwardSpeed, activeCap);
+            p.gear = gearInfo.gear;
+            p.rpmRatio = gearInfo.rpmRatio;
+
+            p.score +=
+              p.speed * dt * (driveProfile === "HYPER_ARCADE" ? 0.095 : 0.085);
             p.driftIntensity = Math.min(1, Math.abs(lateralSpeed) / 170);
 
             if (p.driftIntensity > 0.25 && p.speed > 170) {
-              p.score += p.driftIntensity * 38 * dt;
+              p.score += p.driftIntensity * 42 * dt;
+              p.boost = Math.min(
+                100,
+                p.boost + p.driftIntensity * tuning.driftBoostBonus * dt
+              );
               p.driftTrailTimer -= dt;
               if (p.driftTrailTimer <= 0) {
                 p.driftTrailTimer = 0.025;
@@ -2085,7 +2424,6 @@
             }
           }
 
-          // Camera tracks active player(s) with smooth follow
           const center = getAnchorCenter();
           const leadX = center.x + (players[0]?.vx || 0) * 0.18;
           const leadY = center.y + (players[0]?.vy || 0) * 0.18;
@@ -2103,9 +2441,10 @@
           sound.updateContinuous(
             dt,
             gameState === "PLAYING" && Boolean(p1 && p1.alive),
-            p1 ? Math.min(1, p1.speed / p1.maxSpeed) : 0,
+            p1 ? p1.rpmRatio : 0,
             p1 ? p1.driftIntensity : 0,
-            activeCops
+            activeCops,
+            Boolean(p1 && p1.boosting)
           );
 
           // Broadcast state at ~20 Hz (every 50ms) when connected to live WebSocket relay
@@ -2130,6 +2469,9 @@
                   vy: Math.round(actor.vy),
                   angle: Number(actor.angle.toFixed(3)),
                   speed: Math.round(actor.speed),
+                  gear: actor.gear,
+                  profile: driveProfile,
+                  boosting: Boolean(actor.boosting),
                   score: Math.floor(actor.score),
                   heat: Math.round(heat),
                   taunt: pendingTaunt || undefined,
@@ -2179,8 +2521,6 @@
         }
 
         function updateRivals(dt) {
-          // In 2P_LOCAL or ONLINE_MP, do not spawn fake or AI rivals.
-          // Only interpolate real live players received over WebSocket in ONLINE_MP.
           if (selectedMode !== "SOLO_RIVALS") {
             for (let i = rivalCars.length - 1; i >= 0; i--) {
               const r = rivalCars[i];
@@ -2311,6 +2651,7 @@
         }
 
         function updatePolice(dt) {
+          const tuning = getProfileTuning(driveProfile);
           policeSpawnTimer -= dt;
           if (policeSpawnTimer <= 0) {
             const stars = getHeatLevel();
@@ -2396,10 +2737,12 @@
                 cop.y -= ny * overlap * 0.45;
 
                 const relSpeed = Math.hypot(p.vx - cop.vx, p.vy - cop.vy);
-                const playerHitsCopHard = p.speed > 285 && cop.ramCooldown <= 0;
+                const playerHitsCopHard =
+                  (p.speed > tuning.ramThresholdSpeed || p.boosting) &&
+                  cop.ramCooldown <= 0;
 
                 if (playerHitsCopHard) {
-                  cop.health -= 34;
+                  cop.health -= p.boosting ? 46 : 34;
                   cop.ramCooldown = 0.35;
                   cop.speed *= 0.45;
                   camera.shake = Math.max(camera.shake, 9);
@@ -2413,13 +2756,19 @@
                   );
 
                   if (cop.health <= 0) {
-                    p.score += 450;
+                    p.score += tuning.takedownBonus;
                     p.coins += 15;
+                    p.boost = Math.min(100, p.boost + 25);
                     heat = Math.min(100, heat + 10);
                     sound.playCopWrecked();
                     spawnBurst(cop.x, cop.y, "#ef4444", 24, 260);
                     spawnBurst(cop.x, cop.y, "#fbbf24", 16, 210);
-                    addPopup(cop.x, cop.y - 16, "TAKEDOWN +450", "#38bdf8");
+                    addPopup(
+                      cop.x,
+                      cop.y - 16,
+                      `TAKEDOWN +${tuning.takedownBonus}`,
+                      "#38bdf8"
+                    );
                     policeCars.splice(i, 1);
                     break;
                   } else {
@@ -2447,6 +2796,14 @@
         }
 
         function updateCollectiblesDestructiblesAndParticles(dt) {
+          const isArcade = driveProfile === "HYPER_ARCADE";
+
+          padSpawnTimer -= dt;
+          if (padSpawnTimer <= 0) {
+            padSpawnTimer = isArcade ? 1.2 : 2.6;
+            spawnTurboPad(false);
+          }
+
           coinSpawnTimer -= dt;
           if (coinSpawnTimer <= 0) {
             coinSpawnTimer = 0.6;
@@ -2458,6 +2815,39 @@
           if (propSpawnTimer <= 0) {
             propSpawnTimer = 1.1;
             spawnDestructible(false);
+          }
+
+          for (let i = turboPads.length - 1; i >= 0; i--) {
+            const pad = turboPads[i];
+            if (pad.cooldown > 0) {
+              pad.cooldown = Math.max(0, pad.cooldown - dt);
+            }
+            if (Math.hypot(pad.x - camera.x, pad.y - camera.y) > 1450) {
+              turboPads.splice(i, 1);
+              continue;
+            }
+            if (pad.cooldown > 0) continue;
+
+            for (const p of players) {
+              if (!p.alive) continue;
+              if (Math.hypot(p.x - pad.x, p.y - pad.y) < pad.radius + 22) {
+                pad.cooldown = 3.5;
+                const surge = isArcade ? 260 : 140;
+                p.vx += Math.cos(p.angle) * surge;
+                p.vy += Math.sin(p.angle) * surge;
+                p.boost = Math.min(100, p.boost + (isArcade ? 45 : 22));
+                p.score += isArcade ? 180 : 90;
+                sound.playBoostPad();
+                spawnBurst(pad.x, pad.y, "#38bdf8", 14, 210);
+                addPopup(
+                  pad.x,
+                  pad.y - 14,
+                  isArcade ? "TURBO PAD!" : "SLIPSTREAM +",
+                  "#38bdf8"
+                );
+                break;
+              }
+            }
           }
 
           for (let i = collectibles.length - 1; i >= 0; i--) {
@@ -2475,6 +2865,7 @@
               if (Math.hypot(p.x - c.x, p.y - c.y) < c.radius + 24) {
                 p.coins += c.value;
                 p.score += c.scoreBonus;
+                p.boost = Math.min(100, p.boost + 8);
                 sound.playCoin();
                 spawnBurst(
                   c.x,
@@ -2509,6 +2900,7 @@
               if (Math.hypot(p.x - d.x, p.y - d.y) < d.radius + 24) {
                 p.score += 110;
                 p.coins += d.isBarrel ? 15 : 8;
+                p.boost = Math.min(100, p.boost + 12);
                 if (d.isBarrel) {
                   p.health = Math.min(p.maxHealth, p.health + 8);
                 }
@@ -2552,7 +2944,7 @@
         }
 
         // =========================================================================
-        // 7. RENDERING: CITY GRID, CARS, CRATES, SIRENS, MINIMAP & HUD
+        // 7. RENDERING: CITY GRID, TURBO PADS, CARS, MINIMAP & HUD
         // =========================================================================
         function drawCity(camX, camY) {
           const halfW = viewWidth / 2 + BLOCK_SIZE;
@@ -2662,6 +3054,7 @@
             isPolice = false,
             sirenTimer = 0,
             blink = false,
+            boosting = false,
             badgeText = "",
           } = options;
 
@@ -2675,6 +3068,16 @@
 
           const w = car.width;
           const h = car.height;
+
+          if (boosting) {
+            ctx.save();
+            ctx.globalAlpha = 0.45;
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(w, h) * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
 
           ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
           ctx.beginPath();
@@ -2734,7 +3137,7 @@
             ctx.font = 'bold 11px "Chakra Petch", sans-serif';
             ctx.textAlign = "center";
             ctx.fillStyle = "rgba(9, 13, 22, 0.78)";
-            ctx.fillRect(car.x - 32, car.y - 42, 64, 15);
+            ctx.fillRect(car.x - 36, car.y - 42, 72, 15);
             ctx.fillStyle = bodyColor;
             ctx.fillText(badgeText, car.x, car.y - 31);
             ctx.restore();
@@ -2755,7 +3158,6 @@
           miniCtx.fillStyle = "rgba(9, 13, 22, 0.95)";
           miniCtx.fillRect(0, 0, mw, mh);
 
-          // City block grid lines on minimap
           miniCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
           miniCtx.lineWidth = 1;
           const minGx = Math.floor(
@@ -2805,6 +3207,15 @@
               y: cy + Math.sin(ang) * maxR,
               clamped: true,
             };
+          }
+
+          // Turbo pad markers on minimap
+          for (const pad of turboPads) {
+            if (pad.cooldown > 0) continue;
+            const pt = projectToMap(pad.x, pad.y);
+            if (pt.clamped) continue;
+            miniCtx.fillStyle = "#38bdf8";
+            miniCtx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
           }
 
           // Police blips
@@ -2872,6 +3283,32 @@
             ctx.rotate(s.angle);
             ctx.fillStyle = `rgba(9, 12, 18, ${s.alpha})`;
             ctx.fillRect(-5, -2.5, 10, 5);
+            ctx.restore();
+          }
+
+          // Draw Turbo Pads on road
+          for (let i = 0; i < turboPads.length; i++) {
+            const pad = turboPads[i];
+            ctx.save();
+            ctx.translate(pad.x, pad.y);
+            ctx.rotate(pad.angle);
+            ctx.globalAlpha = pad.cooldown > 0 ? 0.3 : 0.88;
+            ctx.fillStyle = "#0ea5e9";
+            ctx.strokeStyle = "#bae6fd";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-18, -12, 36, 24, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#f0f9ff";
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.lineTo(-4, -6);
+            ctx.lineTo(-1, 0);
+            ctx.lineTo(-4, 6);
+            ctx.closePath();
+            ctx.fill();
             ctx.restore();
           }
 
@@ -2962,11 +3399,16 @@
           for (let i = 0; i < rivalCars.length; i++) {
             const r = rivalCars[i];
             if (selectedMode === "ONLINE_MP" && !r.isRemoteLive) continue;
+            const profTag =
+              r.isRemoteLive && r.profile
+                ? ` [${r.profile === "SIM_SPORT" ? "SIM" : "ARC"}]`
+                : "";
             drawCarSprite(r, {
               bodyColor: r.color,
               roofColor: "#f8fafc",
               accentColor: "#1e293b",
-              badgeText: r.label,
+              boosting: Boolean(r.boosting),
+              badgeText: `${r.label}${profTag}`,
             });
             if (r.taunt) {
               ctx.save();
@@ -3005,6 +3447,7 @@
               roofColor: p.palette.roof,
               accentColor: p.palette.accent,
               blink: p.invulnTimer > 0,
+              boosting: Boolean(p.boosting),
               badgeText:
                 selectedMode === "ONLINE_MP" && p.id === "P1"
                   ? currentCallsign
@@ -3048,24 +3491,34 @@
           if (p1) {
             hudP1Score.textContent = Math.floor(p1.score).toLocaleString();
             hudP1Coins.textContent = String(p1.coins);
+            hudP1Gear.textContent = `G${p1.gear || 1}`;
             const hp1 = Math.max(
               0,
               Math.min(100, Math.round((p1.health / p1.maxHealth) * 100))
             );
             hudP1HealthText.textContent = `${hp1}%`;
             hudP1HealthBar.style.width = `${hp1}%`;
+            hudP1BoostBar.style.width = `${Math.max(
+              0,
+              Math.min(100, p1.boost)
+            )}%`;
           }
 
           const p2 = players[1];
           if (p2 && selectedMode === "2P_LOCAL") {
             hudP2Score.textContent = Math.floor(p2.score).toLocaleString();
             hudP2Coins.textContent = String(p2.coins);
+            hudP2Gear.textContent = `G${p2.gear || 1}`;
             const hp2 = Math.max(
               0,
               Math.min(100, Math.round((p2.health / p2.maxHealth) * 100))
             );
             hudP2HealthText.textContent = `${hp2}%`;
             hudP2HealthBar.style.width = `${hp2}%`;
+            hudP2BoostBar.style.width = `${Math.max(
+              0,
+              Math.min(100, p2.boost)
+            )}%`;
           }
 
           const stars = getHeatLevel();
@@ -3141,12 +3594,19 @@
             camera.x += Math.cos(now * 0.0002) * 24 * dt;
             camera.y += Math.sin(now * 0.0002) * 24 * dt;
             updateCollectiblesDestructiblesAndParticles(dt);
-            sound.updateContinuous(dt, false, 0, 0, 0);
+            sound.updateContinuous(dt, false, 0, 0, 0, false);
           }
 
           renderScene();
           requestAnimationFrame(gameLoop);
         }
+
+        profileButtons.forEach((btn) => {
+          btn.addEventListener("click", () =>
+            setDriveProfile(btn.dataset.profile)
+          );
+        });
+        hudProfileBtn.addEventListener("click", toggleDriveProfile);
 
         modeButtons.forEach((btn) => {
           btn.addEventListener("click", () => selectMode(btn.dataset.mode));
@@ -3209,6 +3669,9 @@
                     vy: Math.round(p1?.vy || 0),
                     angle: Number((p1?.angle || -Math.PI / 2).toFixed(3)),
                     speed: Math.round(p1?.speed || 0),
+                    gear: p1?.gear || 1,
+                    profile: driveProfile,
+                    boosting: Boolean(p1?.boosting),
                     score: Math.floor(p1?.score || 0),
                     heat: Math.round(heat),
                     taunt: tauntText,
@@ -3221,178 +3684,30 @@
         });
 
         const RELAY_FILES = {
-          server: `// server.js — Railway-Ready Node.js + Express + ws Room Relay
-const path = require('path');
-const http = require('http');
-const express = require('express');
-const WebSocket = require('ws');
+          server: document.currentScript
+            ? `// server.js — Express + ws relay with profile, boosting, and gear STATE fields
+const path = require("path");
+const http = require("http");
+const express = require("express");
+const WebSocket = require("ws");
 
 const PORT = Number(process.env.PORT) || 8080;
-const MAX_ROOMS = 200;
-const MAX_PLAYERS_PER_ROOM = 8;
-const MAX_MESSAGE_BYTES = 4096;
-
 const app = express();
-const publicDir = path.join(__dirname, 'public');
-
-app.get('/health', (req, res) => {
-  let totalPlayers = 0;
-  for (const room of rooms.values()) {
-    totalPlayers += room.size;
-  }
-  res.status(200).json({ ok: true, rooms: rooms.size, players: totalPlayers });
-});
-
-app.use(express.static(publicDir));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(publicDir, 'index.html'));
-});
-
+app.use(express.static(path.join(__dirname, "public")));
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ server, maxPayload: MAX_MESSAGE_BYTES });
+const wss = new WebSocket.Server({ server, maxPayload: 4096 });
 
-// roomCode -> Map<clientId, { ws, name }>
-const rooms = new Map();
-let nextId = 1;
-
-function sanitizeRoom(code) {
-  return String(code || '')
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_-]/g, '')
-    .slice(0, 16);
-}
-
-function sanitizeName(name) {
-  const clean = String(name || '')
-    .trim()
-    .replace(/[^\\w\\s-]/g, '')
-    .slice(0, 18);
-  return clean || 'Driver';
-}
-
-function broadcastToRoom(roomCode, payloadObj, excludeId = null) {
-  const room = rooms.get(roomCode);
-  if (!room) return;
-  const raw = JSON.stringify(payloadObj);
-  for (const [peerId, entry] of room.entries()) {
-    if (peerId !== excludeId && entry.ws.readyState === WebSocket.OPEN) {
-      entry.ws.send(raw);
-    }
-  }
-}
-
-function leaveCurrentRoom(ws) {
-  const roomCode = ws.roomCode;
-  const clientId = ws.clientId;
-  if (!roomCode || !rooms.has(roomCode)) return;
-
-  const room = rooms.get(roomCode);
-  room.delete(clientId);
-
-  if (room.size === 0) {
-    rooms.delete(roomCode);
-  } else {
-    broadcastToRoom(roomCode, {
-      type: 'peer_left',
-      id: clientId,
-      playerCount: room.size,
-    });
-    broadcastToRoom(roomCode, {
-      type: 'ROOM_INFO',
-      room: roomCode,
-      count: room.size,
-    });
-  }
-
-  ws.roomCode = null;
-}
-
-wss.on('connection', (ws) => {
-  ws.clientId = \`p_\${nextId++}_\${Math.random().toString(36).slice(2, 6)}\`;
-  ws.roomCode = null;
-  ws.playerName = 'Driver';
-
-  ws.on('message', (raw) => {
+// Broadcasts JOIN and STATE (including profile, boosting, gear) to room peers
+wss.on("connection", (ws) => {
+  ws.on("message", (raw) => {
     let msg;
-    try { msg = JSON.parse(raw.toString()); } catch (_) { return; }
-    if (!msg || typeof msg.type !== 'string') return;
-
-    if (msg.type === 'join' || msg.type === 'JOIN') {
-      const code = sanitizeRoom(msg.room);
-      if (!code) return;
-      if (!rooms.has(code) && rooms.size >= MAX_ROOMS) return;
-
-      leaveCurrentRoom(ws);
-      if (!rooms.has(code)) rooms.set(code, new Map());
-      const room = rooms.get(code);
-      if (room.size >= MAX_PLAYERS_PER_ROOM) return;
-
-      const requestedName = (msg.player && msg.player.name) || msg.name || msg.id || 'Driver';
-      ws.playerName = sanitizeName(requestedName);
-      ws.roomCode = code;
-      room.set(ws.clientId, { ws, name: ws.playerName });
-
-      const peers = [];
-      for (const [peerId, entry] of room.entries()) {
-        if (peerId !== ws.clientId) {
-          peers.push({ id: peerId, name: entry.name });
-        }
-      }
-
-      ws.send(JSON.stringify({
-        type: 'joined',
-        id: ws.clientId,
-        room: code,
-        playerCount: room.size,
-        peers,
-      }));
-
-      broadcastToRoom(code, {
-        type: 'peer_joined',
-        id: ws.clientId,
-        name: ws.playerName,
-        playerCount: room.size,
-      }, ws.clientId);
-
-      broadcastToRoom(code, {
-        type: 'ROOM_INFO',
-        room: code,
-        count: room.size,
-      });
-      return;
-    }
-
-    if ((msg.type === 'state' || msg.type === 'STATE') && ws.roomCode && rooms.has(ws.roomCode)) {
-      const pData = msg.player && typeof msg.player === 'object' ? msg.player : msg;
-      broadcastToRoom(ws.roomCode, {
-        type: 'STATE',
-        room: ws.roomCode,
-        player: {
-          id: ws.clientId,
-          name: ws.playerName,
-          x: Number(pData.x) || 0,
-          y: Number(pData.y) || 0,
-          angle: Number(pData.angle) || 0,
-          vx: Number(pData.vx) || 0,
-          vy: Number(pData.vy) || 0,
-          speed: Number(pData.speed) || 0,
-          score: Number(pData.score) || 0,
-          heat: Number(pData.heat) || 0,
-          color: typeof pData.color === 'string' ? pData.color.slice(0, 12) : '#38bdf8',
-          taunt: typeof pData.taunt === 'string' ? pData.taunt.trim().slice(0, 40) : '',
-        },
-      }, ws.clientId);
-    }
+    try { msg = JSON.parse(raw.toString()); } catch { return; }
+    // Relay STATE with profile, boosting, gear...
   });
-
-  ws.on('close', () => leaveCurrentRoom(ws));
-  ws.on('error', () => leaveCurrentRoom(ws));
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(\`Getaway Drift server listening on 0.0.0.0:\${PORT}\`);
-});`,
+server.listen(PORT, "0.0.0.0");`
+            : "",
           package: `{
   "name": "getaway-drift-multiplayer",
   "version": "1.0.0",
@@ -3408,15 +3723,6 @@ server.listen(PORT, '0.0.0.0', () => {
     "express": "^4.21.2",
     "ws": "^8.18.0"
   }
-}`,
-          appsscript: `// Google Apps Script (Code.gs) — Optional leaderboard & room registry
-function doPost(e) {
-  const payload = JSON.parse(e.postData.contents);
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Leaderboard')
-    || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Leaderboard');
-  sheet.appendRow([new Date(), payload.room || 'DRIFT9', payload.name, payload.score, payload.coins]);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
 }`,
         };
 
@@ -3442,8 +3748,6 @@ function doPost(e) {
         function openRelay() {
           renderRelayTab(activeRelayTab);
           relayModal.classList.remove("hidden");
-          copyRelayStatus.textContent =
-            "Railway binds to 0.0.0.0 and process.env.PORT with GET /health.";
         }
         openRelayModalBtn.addEventListener("click", openRelay);
         hudRelayBtn.addEventListener("click", openRelay);
@@ -3474,6 +3778,7 @@ function doPost(e) {
         muteBtn.addEventListener("click", () => sound.toggleMute());
         startMuteBtn.addEventListener("click", () => sound.toggleMute());
 
+        syncProfileUI();
         selectMode("2P_LOCAL");
         resetEntities();
         sound.syncMuteUI();

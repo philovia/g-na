@@ -55,6 +55,10 @@ function sanitizeName(name) {
   return clean || "Driver";
 }
 
+function sanitizeProfile(profile) {
+  return profile === "SIM_SPORT" ? "SIM_SPORT" : "HYPER_ARCADE";
+}
+
 function broadcastToRoom(roomCode, payloadObj, excludeId = null) {
   const room = rooms.get(roomCode);
   if (!room) return;
@@ -115,7 +119,9 @@ wss.on("connection", (ws) => {
       }
 
       if (!rooms.has(code) && rooms.size >= MAX_ROOMS) {
-        ws.send(JSON.stringify({ type: "error", message: "Server room limit reached." }));
+        ws.send(
+          JSON.stringify({ type: "error", message: "Server room limit reached." })
+        );
         return;
       }
 
@@ -131,7 +137,6 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      // Use provided callsign/id as display name if given, while keeping unique socket clientId
       const requestedName =
         (msg.player && msg.player.name) || msg.name || msg.id || "Driver";
       ws.playerName = sanitizeName(requestedName);
@@ -174,12 +179,18 @@ wss.on("connection", (ws) => {
       return;
     }
 
-    if ((msg.type === "state" || msg.type === "STATE") && ws.roomCode && rooms.has(ws.roomCode)) {
-      const pData = msg.player && typeof msg.player === "object" ? msg.player : msg;
+    if (
+      (msg.type === "state" || msg.type === "STATE") &&
+      ws.roomCode &&
+      rooms.has(ws.roomCode)
+    ) {
+      const pData =
+        msg.player && typeof msg.player === "object" ? msg.player : msg;
       const tauntText =
         typeof pData.taunt === "string"
           ? pData.taunt.trim().slice(0, 40)
           : "";
+      const gearNum = Math.min(5, Math.max(1, Number(pData.gear) || 1));
 
       broadcastToRoom(
         ws.roomCode,
@@ -195,10 +206,15 @@ wss.on("connection", (ws) => {
             vx: Number(pData.vx) || 0,
             vy: Number(pData.vy) || 0,
             speed: Number(pData.speed) || 0,
+            gear: gearNum,
+            profile: sanitizeProfile(pData.profile),
+            boosting: Boolean(pData.boosting),
             score: Number(pData.score) || 0,
             heat: Number(pData.heat) || 0,
             color:
-              typeof pData.color === "string" ? pData.color.slice(0, 12) : "#38bdf8",
+              typeof pData.color === "string"
+                ? pData.color.slice(0, 12)
+                : "#38bdf8",
             taunt: tauntText,
           },
         },
@@ -219,8 +235,6 @@ wss.on("connection", (ws) => {
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Getaway Drift server listening on 0.0.0.0:${PORT}`);
 });
-
-
 // const path = require("path");
 // const http = require("http");
 // const express = require("express");
