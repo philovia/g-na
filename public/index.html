@@ -231,7 +231,8 @@
               class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold flex items-center gap-1.5"
             >
               <span
-                class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+                id="hudLiveDot"
+                class="w-2 h-2 rounded-full bg-slate-500"
               ></span>
               Room
               <span id="hudRoomCode" class="font-arcade text-white"
@@ -240,13 +241,11 @@
               <span
                 class="rounded bg-indigo-500/25 px-1.5 py-0.2 text-[10px] text-indigo-200 font-mono"
                 id="hudRoomCount"
-                >1/6</span
+                >1/8</span
               >
             </div>
-            <span
-              id="hudPingText"
-              class="text-[10px] text-emerald-300 font-mono"
-              >18ms</span
+            <span id="hudPingText" class="text-[10px] text-slate-400 font-mono"
+              >OFFLINE</span
             >
           </div>
           <div
@@ -404,7 +403,7 @@
         </h1>
         <p class="mt-1.5 text-xs sm:text-sm text-slate-300">
           Outrun relentless police cruisers, smash destructible crates for cash,
-          and battle rival getaway drivers across city blocks.
+          and race other drivers across city blocks.
         </p>
 
         <!-- Three Mode Cards -->
@@ -456,8 +455,8 @@
               Solo + Rivals / Police
             </div>
             <p class="mt-1 text-[11px] text-slate-400 leading-snug">
-              Arrow-key getaway against aggressive police cruisers and
-              competitive rival drift drivers.
+              Arrow-key getaway against aggressive police cruisers and AI rival
+              drift drivers.
             </p>
           </button>
 
@@ -475,15 +474,15 @@
               >
               <span
                 class="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold text-indigo-200"
-                >ROOM SYNC</span
+                >LIVE ROOMS</span
               >
             </div>
             <div class="font-arcade text-base font-bold text-white mt-1">
               Online Multiplayer
             </div>
             <p class="mt-1 text-[11px] text-slate-400 leading-snug">
-              Host or join a room code with live remote/ghost getaway racers,
-              taunts, and WebSocket/Apps Script bridge.
+              Join a room code over WebSockets to sync live with real players
+              connected to the same room.
             </p>
           </button>
         </div>
@@ -498,17 +497,17 @@
           >
             <div>
               <div class="text-xs font-bold text-indigo-200">
-                Railway-Ready Multiplayer Room &amp; Live Sync
+                Live Room Code Sync (Real Players Only)
               </div>
               <div class="text-[11px] text-slate-300">
-                Join room
+                Room
                 <span
                   id="lobbyRoomBadge"
                   class="font-arcade text-white font-bold"
                   >DRIFT9</span
                 >
-                with live <code class="text-indigo-200">wss://</code> sync or
-                instant simulated peer fallback.
+                syncs via <code class="text-indigo-200">wss://</code> — only
+                players in this room code appear.
               </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -517,14 +516,14 @@
                 type="button"
                 class="arcade-btn rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
               >
-                Host Room
+                New Code
               </button>
               <button
                 id="joinRoomBtn"
                 type="button"
                 class="arcade-btn rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
               >
-                Join Code
+                Connect Room
               </button>
             </div>
           </div>
@@ -559,19 +558,19 @@
             <div>
               <label
                 class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1"
-                >Railway Relay URL (wss://)</label
+                >Relay URL (wss://)</label
               >
               <input
                 id="wsUrlInput"
                 type="text"
-                placeholder="your-relay.up.railway.app"
+                placeholder="wss://your-app.up.railway.app"
                 class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
               />
             </div>
           </div>
-          <div id="lobbyStatusText" class="mt-2 text-[11px] text-emerald-300">
-            Ready: Simulated real-time peer/ghost sync active (zero server
-            required to test).
+          <div id="lobbyStatusText" class="mt-2 text-[11px] text-slate-300">
+            Ready: Connect to a WebSocket relay and share your room code to see
+            live players.
           </div>
         </div>
 
@@ -786,8 +785,8 @@
        * GETAWAY DRIFT: MULTIPLAYER — 2D Top-Down Arcade Car Escape
        * Modes:
        * - 2P_LOCAL: Player 1 (Arrow keys) + Player 2 (WASD) on shared city streets
-       * - SOLO_RIVALS: Player 1 (Arrow keys) vs Police Cruisers + Rival Getaway Drivers
-       * - ONLINE_MP: Room lobby & real-time peer/ghost getaway racer sync adapter
+       * - SOLO_RIVALS: Player 1 (Arrow keys) vs Police Cruisers + AI Rival Drivers
+       * - ONLINE_MP: Live WebSocket room sync with real connected players only
        */
       (function () {
         "use strict";
@@ -822,6 +821,7 @@
         const hudModeBadge = document.getElementById("hudModeBadge");
 
         const hudRosterPanel = document.getElementById("hudRosterPanel");
+        const hudLiveDot = document.getElementById("hudLiveDot");
         const hudRoomCode = document.getElementById("hudRoomCode");
         const hudRoomCount = document.getElementById("hudRoomCount");
         const hudPingText = document.getElementById("hudPingText");
@@ -871,7 +871,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // Optional live WebSocket bridge state & persistence keys
+        // Live WebSocket bridge state & persistence keys
         const STORAGE_WS_URL_KEY = "getaway_drift_railway_wss_url";
         const STORAGE_ROOM_KEY = "getaway_drift_room_code";
         const STORAGE_CALLSIGN_KEY = "getaway_drift_callsign";
@@ -1281,7 +1281,7 @@
         });
 
         // =========================================================================
-        // 4. WORLD, PLAYERS, RIVAL RACERS, POLICE, TRAFFIC & PROPS
+        // 4. WORLD, PLAYERS, RIVAL / LIVE ROOM CARS, POLICE, TRAFFIC & PROPS
         // =========================================================================
         const BLOCK_SIZE = 540;
         const ROAD_WIDTH = 176;
@@ -1382,6 +1382,30 @@
           return { x: sx / alive.length, y: sy / alive.length };
         }
 
+        function createLivePeerEntry(id, name, color = "#38bdf8") {
+          return {
+            id,
+            label: name || id,
+            x: 0,
+            y: 0,
+            targetX: 0,
+            targetY: 0,
+            vx: 0,
+            vy: 0,
+            angle: -Math.PI / 2,
+            targetAngle: -Math.PI / 2,
+            speed: 0,
+            width: 28,
+            height: 50,
+            color,
+            score: 0,
+            taunt: "",
+            tauntTimer: 0,
+            aiTimer: 0,
+            isRemoteLive: true,
+          };
+        }
+
         function resetEntities() {
           const p1 = createPlayerCar("P1", "P1", -LANE_OFFSET, 0, {
             body: "#f59e0b",
@@ -1439,10 +1463,6 @@
           if (selectedMode === "SOLO_RIVALS") {
             spawnRivalCar("ViperAI", "Rival Viper", "#ec4899", true);
             spawnRivalCar("ApexAI", "Rival Apex", "#a855f7", true);
-          } else if (selectedMode === "ONLINE_MP") {
-            spawnRivalCar("PeerNova", "Nova [Peer]", "#38bdf8", true);
-            spawnRivalCar("PeerKuro", "Kuro [Peer]", "#34d399", true);
-            spawnRivalCar("PeerBlaze", "Blaze [Peer]", "#f43f5e", true);
           }
         }
 
@@ -1478,11 +1498,12 @@
             liveSocket = null;
           }
           liveRelayConnected = false;
-          liveRoomPlayerCount = 1 + rivalCars.length;
+          liveRoomPlayerCount = 1;
+          rivalCars = [];
 
           const wsUrl = persistMultiplayerPrefs();
           if (!wsUrl) {
-            lobbyStatusText.textContent = `Room ${currentRoomCode}: Local/simulated peer sync active for ${currentCallsign}.`;
+            lobbyStatusText.textContent = `Enter a wss:// relay URL to join real players in Room ${currentRoomCode}.`;
             return;
           }
 
@@ -1492,7 +1513,7 @@
 
             liveSocket.onopen = () => {
               liveRelayConnected = true;
-              lobbyStatusText.textContent = `Connected to Railway relay (${wsUrl}) in Room ${currentRoomCode}.`;
+              lobbyStatusText.textContent = `Connected to relay (${wsUrl}) in Room ${currentRoomCode}.`;
               liveSocket.send(
                 JSON.stringify({
                   type: "JOIN",
@@ -1501,13 +1522,59 @@
                   name: currentCallsign,
                 })
               );
+              updateHUD();
             };
 
             liveSocket.onmessage = (ev) => {
               try {
                 const msg = JSON.parse(ev.data);
+
                 if (msg.type === "ROOM_INFO" && typeof msg.count === "number") {
                   liveRoomPlayerCount = Math.max(1, msg.count);
+                  updateHUD();
+                  return;
+                }
+
+                if (msg.type === "joined") {
+                  rivalCars = [];
+                  if (Array.isArray(msg.peers)) {
+                    for (const p of msg.peers) {
+                      rivalCars.push(
+                        createLivePeerEntry(p.id, p.name || p.id, "#38bdf8")
+                      );
+                    }
+                  }
+                  if (typeof msg.playerCount === "number") {
+                    liveRoomPlayerCount = Math.max(1, msg.playerCount);
+                  } else {
+                    liveRoomPlayerCount = Math.max(1, rivalCars.length + 1);
+                  }
+                  updateHUD();
+                  return;
+                }
+
+                if (msg.type === "peer_joined" && msg.id) {
+                  if (!rivalCars.some((r) => r.id === msg.id)) {
+                    rivalCars.push(
+                      createLivePeerEntry(msg.id, msg.name || msg.id, "#38bdf8")
+                    );
+                  }
+                  if (typeof msg.playerCount === "number") {
+                    liveRoomPlayerCount = Math.max(1, msg.playerCount);
+                  } else {
+                    liveRoomPlayerCount = Math.max(1, rivalCars.length + 1);
+                  }
+                  updateHUD();
+                  return;
+                }
+
+                if (msg.type === "peer_left" && msg.id) {
+                  rivalCars = rivalCars.filter((r) => r.id !== msg.id);
+                  if (typeof msg.playerCount === "number") {
+                    liveRoomPlayerCount = Math.max(1, msg.playerCount);
+                  } else {
+                    liveRoomPlayerCount = Math.max(1, rivalCars.length + 1);
+                  }
                   updateHUD();
                   return;
                 }
@@ -1515,99 +1582,76 @@
                 if (
                   msg.type === "STATE" &&
                   msg.room === currentRoomCode &&
-                  msg.player &&
-                  msg.player.id !== currentCallsign
+                  msg.player
                 ) {
-                  let peer = rivalCars.find((r) => r.id === msg.player.id);
+                  const pid = msg.player.id;
+                  if (!pid) return;
+                  let peer = rivalCars.find((r) => r.id === pid);
                   if (!peer) {
-                    peer = {
-                      id: msg.player.id,
-                      label: msg.player.name || msg.player.id,
-                      x: typeof msg.player.x === "number" ? msg.player.x : 0,
-                      y: typeof msg.player.y === "number" ? msg.player.y : 0,
-                      targetX:
-                        typeof msg.player.x === "number" ? msg.player.x : 0,
-                      targetY:
-                        typeof msg.player.y === "number" ? msg.player.y : 0,
-                      vx: typeof msg.player.vx === "number" ? msg.player.vx : 0,
-                      vy: typeof msg.player.vy === "number" ? msg.player.vy : 0,
-                      angle:
-                        typeof msg.player.angle === "number"
-                          ? msg.player.angle
-                          : -Math.PI / 2,
-                      targetAngle:
-                        typeof msg.player.angle === "number"
-                          ? msg.player.angle
-                          : -Math.PI / 2,
-                      speed:
-                        typeof msg.player.speed === "number"
-                          ? msg.player.speed
-                          : 260,
-                      width: 28,
-                      height: 50,
-                      color: "#38bdf8",
-                      score:
-                        typeof msg.player.score === "number"
-                          ? msg.player.score
-                          : 0,
-                      heat:
-                        typeof msg.player.heat === "number"
-                          ? msg.player.heat
-                          : heat,
-                      taunt: msg.player.taunt || "",
-                      tauntTimer: msg.player.taunt ? 2.6 : 0,
-                      isRemoteLive: true,
-                    };
+                    peer = createLivePeerEntry(
+                      pid,
+                      msg.player.name || pid,
+                      msg.player.color || "#38bdf8"
+                    );
                     rivalCars.push(peer);
-                  } else {
-                    if (typeof msg.player.x === "number")
-                      peer.targetX = msg.player.x;
-                    if (typeof msg.player.y === "number")
-                      peer.targetY = msg.player.y;
-                    if (typeof msg.player.vx === "number")
-                      peer.vx = msg.player.vx;
-                    if (typeof msg.player.vy === "number")
-                      peer.vy = msg.player.vy;
-                    if (typeof msg.player.angle === "number")
-                      peer.targetAngle = msg.player.angle;
-                    if (typeof msg.player.speed === "number")
-                      peer.speed = msg.player.speed;
-                    if (typeof msg.player.score === "number")
-                      peer.score = msg.player.score;
-                    if (typeof msg.player.heat === "number")
-                      peer.heat = msg.player.heat;
-                    if (msg.player.taunt) {
-                      peer.taunt = msg.player.taunt;
-                      peer.tauntTimer = 2.6;
-                    }
                   }
+                  if (msg.player.name) peer.label = msg.player.name;
+                  if (msg.player.color) peer.color = msg.player.color;
+                  if (typeof msg.player.x === "number")
+                    peer.targetX = msg.player.x;
+                  if (typeof msg.player.y === "number")
+                    peer.targetY = msg.player.y;
+                  if (typeof msg.player.vx === "number")
+                    peer.vx = msg.player.vx;
+                  if (typeof msg.player.vy === "number")
+                    peer.vy = msg.player.vy;
+                  if (typeof msg.player.angle === "number")
+                    peer.targetAngle = msg.player.angle;
+                  if (typeof msg.player.speed === "number")
+                    peer.speed = msg.player.speed;
+                  if (typeof msg.player.score === "number")
+                    peer.score = msg.player.score;
+                  if (
+                    typeof msg.player.taunt === "string" &&
+                    msg.player.taunt
+                  ) {
+                    peer.taunt = msg.player.taunt;
+                    peer.tauntTimer = 2.6;
+                  }
+                  updateHUD();
                 }
               } catch (_) {}
             };
 
             liveSocket.onclose = () => {
-              if (liveRelayConnected) {
-                liveRelayConnected = false;
-                lobbyStatusText.textContent = `Relay closed; using simulated peer fallback in Room ${currentRoomCode}.`;
-              }
+              liveRelayConnected = false;
+              liveRoomPlayerCount = 1;
+              rivalCars = [];
+              lobbyStatusText.textContent = `Disconnected from relay in Room ${currentRoomCode}.`;
+              updateHUD();
             };
 
             liveSocket.onerror = () => {
               liveRelayConnected = false;
-              lobbyStatusText.textContent = `Relay unreachable; falling back to simulated peer sync in Room ${currentRoomCode}.`;
+              liveRoomPlayerCount = 1;
+              rivalCars = [];
+              lobbyStatusText.textContent = `Could not connect to ${wsUrl} for Room ${currentRoomCode}.`;
+              updateHUD();
             };
           } catch (_) {
             liveRelayConnected = false;
-            lobbyStatusText.textContent = `Invalid relay URL; using simulated peer sync in Room ${currentRoomCode}.`;
+            liveRoomPlayerCount = 1;
+            rivalCars = [];
+            lobbyStatusText.textContent = `Invalid relay URL for Room ${currentRoomCode}.`;
           }
         }
 
         function startNewGame() {
           sound.init();
+          resetEntities();
           if (selectedMode === "ONLINE_MP") {
             connectWebSocketIfProvided();
           }
-          resetEntities();
           gameState = "PLAYING";
           startScreen.classList.add("hidden");
           gameOverScreen.classList.add("hidden");
@@ -1671,7 +1715,7 @@
         }
 
         // =========================================================================
-        // 5. SPAWNERS: TRAFFIC, POLICE, RIVAL/REMOTE CARS, COINS & CRATES
+        // 5. SPAWNERS: TRAFFIC, POLICE, AI RIVALS (SOLO MODE), COINS & CRATES
         // =========================================================================
         const TRAFFIC_PALETTES = [
           { body: "#3b82f6", roof: "#93c5fd", accent: "#1d4ed8" },
@@ -1767,7 +1811,7 @@
         }
 
         function spawnRivalCar(id, label, color, nearStart = false) {
-          if (rivalCars.length >= 5) return;
+          if (rivalCars.length >= 4) return;
           const center = getAnchorCenter();
           const pos = pickRoadPositionNear(
             center,
@@ -1856,7 +1900,7 @@
         }
 
         // =========================================================================
-        // 6. PLAYER DRIVING, RIVAL/ONLINE SYNC, POLICE & COLLISIONS
+        // 6. PLAYER DRIVING, LIVE ROOM SYNC, POLICE & COLLISIONS
         // =========================================================================
         function readPlayerInput(playerId) {
           if (playerId === "P1") {
@@ -2011,7 +2055,6 @@
             camera.shake = Math.max(0, camera.shake - dt * 36);
           }
 
-          // Continuous audio update for active player
           const p1 = players[0];
           const activeCops = policeCars.filter(
             (c) => Math.hypot(c.x - camera.x, c.y - camera.y) < 750
@@ -2024,7 +2067,7 @@
             activeCops
           );
 
-          // Broadcast state at ~20 Hz (every 50ms) when connected to live Railway WebSocket relay
+          // Broadcast state at ~20 Hz (every 50ms) when connected to live WebSocket relay
           syncTickTimer += dt;
           if (syncTickTimer >= 0.05) {
             syncTickTimer = 0;
@@ -2095,60 +2138,19 @@
         }
 
         function updateRivals(dt) {
-          if (selectedMode === "2P_LOCAL") return;
-
-          rivalSpawnTimer -= dt;
-          if (rivalSpawnTimer <= 0) {
-            rivalSpawnTimer = 3.2;
-            if (selectedMode === "SOLO_RIVALS" && rivalCars.length < 2) {
-              spawnRivalCar(
-                "Rival_" + Math.floor(Math.random() * 999),
-                "Rival Racer",
-                "#ec4899",
-                false
-              );
-            } else if (selectedMode === "ONLINE_MP" && rivalCars.length < 3) {
-              const names = ["DriftFox", "TurboJet", "Veloce"];
-              const colors = ["#38bdf8", "#34d399", "#f43f5e"];
-              const idx = rivalCars.length % names.length;
-              spawnRivalCar(
-                names[idx],
-                `${names[idx]} [Peer]`,
-                colors[idx],
-                false
-              );
-            }
-          }
-
-          const center = getAnchorCenter();
-          for (let i = rivalCars.length - 1; i >= 0; i--) {
-            const r = rivalCars[i];
-            if (r.tauntTimer > 0) {
-              r.tauntTimer = Math.max(0, r.tauntTimer - dt);
-              if (r.tauntTimer === 0) r.taunt = "";
-            }
-
-            if (!r.isRemoteLive) {
-              r.aiTimer -= dt;
-              if (r.aiTimer <= 0) {
-                r.aiTimer = 1.1 + Math.random() * 1.4;
-                r.targetAngle =
-                  Math.atan2(center.y - r.y, center.x - r.x) +
-                  (Math.random() - 0.5) * 1.5;
+          // In 2P_LOCAL or ONLINE_MP, do not spawn fake or AI rivals.
+          // Only interpolate real live players received over WebSocket in ONLINE_MP.
+          if (selectedMode !== "SOLO_RIVALS") {
+            for (let i = rivalCars.length - 1; i >= 0; i--) {
+              const r = rivalCars[i];
+              if (!r.isRemoteLive) {
+                rivalCars.splice(i, 1);
+                continue;
               }
-              if (typeof r.targetAngle === "number") {
-                let diff = r.targetAngle - r.angle;
-                while (diff > Math.PI) diff -= Math.PI * 2;
-                while (diff < -Math.PI) diff += Math.PI * 2;
-                r.angle += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
+              if (r.tauntTimer > 0) {
+                r.tauntTimer = Math.max(0, r.tauntTimer - dt);
+                if (r.tauntTimer === 0) r.taunt = "";
               }
-              r.speed += (r.maxSpeed - r.speed) * Math.min(1, dt * 2.5);
-              r.vx = Math.cos(r.angle) * r.speed;
-              r.vy = Math.sin(r.angle) * r.speed;
-              r.x += r.vx * dt;
-              r.y += r.vy * dt;
-              r.score += r.speed * dt * 0.075;
-            } else {
               const destX = typeof r.targetX === "number" ? r.targetX : r.x;
               const destY = typeof r.targetY === "number" ? r.targetY : r.y;
               const lerpFactor = Math.min(1, dt * 14);
@@ -2162,6 +2164,49 @@
                 r.angle += aDiff * Math.min(1, dt * 15);
               }
             }
+            return;
+          }
+
+          rivalSpawnTimer -= dt;
+          if (rivalSpawnTimer <= 0) {
+            rivalSpawnTimer = 3.2;
+            if (rivalCars.length < 2) {
+              spawnRivalCar(
+                "Rival_" + Math.floor(Math.random() * 999),
+                "Rival Racer",
+                "#ec4899",
+                false
+              );
+            }
+          }
+
+          const center = getAnchorCenter();
+          for (let i = rivalCars.length - 1; i >= 0; i--) {
+            const r = rivalCars[i];
+            if (r.tauntTimer > 0) {
+              r.tauntTimer = Math.max(0, r.tauntTimer - dt);
+              if (r.tauntTimer === 0) r.taunt = "";
+            }
+
+            r.aiTimer -= dt;
+            if (r.aiTimer <= 0) {
+              r.aiTimer = 1.1 + Math.random() * 1.4;
+              r.targetAngle =
+                Math.atan2(center.y - r.y, center.x - r.x) +
+                (Math.random() - 0.5) * 1.5;
+            }
+            if (typeof r.targetAngle === "number") {
+              let diff = r.targetAngle - r.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              r.angle += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
+            }
+            r.speed += (r.maxSpeed - r.speed) * Math.min(1, dt * 2.5);
+            r.vx = Math.cos(r.angle) * r.speed;
+            r.vy = Math.sin(r.angle) * r.speed;
+            r.x += r.vx * dt;
+            r.y += r.vy * dt;
+            r.score += r.speed * dt * 0.075;
           }
         }
 
@@ -2764,6 +2809,7 @@
 
           for (let i = 0; i < rivalCars.length; i++) {
             const r = rivalCars[i];
+            if (selectedMode === "ONLINE_MP" && !r.isRemoteLive) continue;
             drawCarSprite(r, {
               bodyColor: r.color,
               roofColor: "#f8fafc",
@@ -2874,14 +2920,24 @@
           hudHeatBar.style.width = `${Math.max(6, Math.min(100, heat))}%`;
 
           if (selectedMode === "ONLINE_MP" && p1) {
-            const ping = liveRelayConnected
-              ? 18 + Math.floor((Math.sin(elapsedTime * 2.4) + 1) * 7)
-              : 14 + Math.floor((Math.sin(elapsedTime * 2.4) + 1) * 9);
-            hudPingText.textContent = liveRelayConnected ? `${ping}ms` : "SIM";
-            const countDisplay = liveRelayConnected
-              ? liveRoomPlayerCount
-              : 1 + rivalCars.length;
-            hudRoomCount.textContent = `${countDisplay}/6`;
+            const livePeers = rivalCars.filter((r) => r.isRemoteLive);
+            const isConnected =
+              liveRelayConnected &&
+              liveSocket &&
+              liveSocket.readyState === WebSocket.OPEN;
+
+            hudLiveDot.className = isConnected
+              ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+              : "w-2 h-2 rounded-full bg-slate-500";
+            hudPingText.textContent = isConnected ? "LIVE" : "OFFLINE";
+            hudPingText.className = isConnected
+              ? "text-[10px] text-emerald-300 font-mono"
+              : "text-[10px] text-slate-400 font-mono";
+
+            const countDisplay = isConnected
+              ? Math.max(1, liveRoomPlayerCount, 1 + livePeers.length)
+              : 1;
+            hudRoomCount.textContent = `${countDisplay}/8`;
 
             const entries = [
               {
@@ -2889,11 +2945,13 @@
                 pts: Math.floor(p1.score),
                 color: "text-amber-300",
               },
-              ...rivalCars.map((r) => ({
-                name: r.label,
-                pts: Math.floor(r.score),
-                color: "text-indigo-200",
-              })),
+              ...(isConnected
+                ? livePeers.map((r) => ({
+                    name: r.label,
+                    pts: Math.floor(r.score),
+                    color: "text-indigo-200",
+                  }))
+                : []),
             ].sort((a, b) => b.pts - a.pts);
 
             hudRosterList.innerHTML = entries
@@ -2945,16 +3003,21 @@
           const randCode = "DRIFT" + Math.floor(10 + Math.random() * 89);
           roomCodeInput.value = randCode;
           const normWs = persistMultiplayerPrefs();
-          lobbyStatusText.textContent = normWs
-            ? `Hosted Room ${randCode} on ${normWs}. Share code ${randCode} to connect.`
-            : `Hosted new room ${randCode}. Share code with friends or launch immediately.`;
+          if (normWs) {
+            connectWebSocketIfProvided();
+            lobbyStatusText.textContent = `Room code set to ${randCode}. Share ${randCode} with players on ${normWs}.`;
+          } else {
+            lobbyStatusText.textContent = `Room code set to ${randCode}. Enter a wss:// relay URL to connect.`;
+          }
         });
 
         document.getElementById("joinRoomBtn").addEventListener("click", () => {
           const normWs = persistMultiplayerPrefs();
-          lobbyStatusText.textContent = normWs
-            ? `Joined Room ${currentRoomCode} via ${normWs} as ${currentCallsign}.`
-            : `Joined room ${currentRoomCode} as ${currentCallsign} (simulated fallback).`;
+          if (!normWs) {
+            lobbyStatusText.textContent = `Enter a wss:// relay URL to join Room ${currentRoomCode}.`;
+            return;
+          }
+          connectWebSocketIfProvided();
         });
 
         wsUrlInput.addEventListener("change", () => {
@@ -2973,10 +3036,6 @@
                 `${currentCallsign}: ${tauntText}`,
                 "#fde047"
               );
-            }
-            if (rivalCars[0]) {
-              rivalCars[0].taunt = tauntText;
-              rivalCars[0].tauntTimer = 2.4;
             }
             if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
               liveSocket.send(
@@ -3004,92 +3063,192 @@
         });
 
         const RELAY_FILES = {
-          server: `// server.js — Railway-Ready Node.js + ws Room Relay
+          server: `// server.js — Railway-Ready Node.js + Express + ws Room Relay
+const path = require('path');
 const http = require('http');
+const express = require('express');
 const WebSocket = require('ws');
 
 const PORT = Number(process.env.PORT) || 8080;
-const rooms = new Map(); // roomCode -> Map<socket, playerMeta>
+const MAX_ROOMS = 200;
+const MAX_PLAYERS_PER_ROOM = 8;
+const MAX_MESSAGE_BYTES = 4096;
 
-const server = http.createServer((req, res) => {
-  if (req.url === '/health' || req.url === '/') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, service: 'getaway-drift-relay', rooms: rooms.size }));
-    return;
+const app = express();
+const publicDir = path.join(__dirname, 'public');
+
+app.get('/health', (req, res) => {
+  let totalPlayers = 0;
+  for (const room of rooms.values()) {
+    totalPlayers += room.size;
   }
-  res.writeHead(404);
-  res.end('Not found');
+  res.status(200).json({ ok: true, rooms: rooms.size, players: totalPlayers });
 });
 
-const wss = new WebSocket.Server({ server });
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
-function broadcastRoomInfo(code) {
-  const room = rooms.get(code);
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server, maxPayload: MAX_MESSAGE_BYTES });
+
+// roomCode -> Map<clientId, { ws, name }>
+const rooms = new Map();
+let nextId = 1;
+
+function sanitizeRoom(code) {
+  return String(code || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 16);
+}
+
+function sanitizeName(name) {
+  const clean = String(name || '')
+    .trim()
+    .replace(/[^\\w\\s-]/g, '')
+    .slice(0, 18);
+  return clean || 'Driver';
+}
+
+function broadcastToRoom(roomCode, payloadObj, excludeId = null) {
+  const room = rooms.get(roomCode);
   if (!room) return;
-  const info = JSON.stringify({ type: 'ROOM_INFO', room: code, count: room.size });
-  for (const client of room.keys()) {
-    if (client.readyState === WebSocket.OPEN) client.send(info);
+  const raw = JSON.stringify(payloadObj);
+  for (const [peerId, entry] of room.entries()) {
+    if (peerId !== excludeId && entry.ws.readyState === WebSocket.OPEN) {
+      entry.ws.send(raw);
+    }
   }
 }
 
+function leaveCurrentRoom(ws) {
+  const roomCode = ws.roomCode;
+  const clientId = ws.clientId;
+  if (!roomCode || !rooms.has(roomCode)) return;
+
+  const room = rooms.get(roomCode);
+  room.delete(clientId);
+
+  if (room.size === 0) {
+    rooms.delete(roomCode);
+  } else {
+    broadcastToRoom(roomCode, {
+      type: 'peer_left',
+      id: clientId,
+      playerCount: room.size,
+    });
+    broadcastToRoom(roomCode, {
+      type: 'ROOM_INFO',
+      room: roomCode,
+      count: room.size,
+    });
+  }
+
+  ws.roomCode = null;
+}
+
 wss.on('connection', (ws) => {
-  let currentRoom = null;
+  ws.clientId = \`p_\${nextId++}_\${Math.random().toString(36).slice(2, 6)}\`;
+  ws.roomCode = null;
+  ws.playerName = 'Driver';
 
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch (_) { return; }
+    if (!msg || typeof msg.type !== 'string') return;
 
-    if ((msg.type === 'JOIN' || msg.type === 'join') && msg.room) {
-      const code = String(msg.room).trim().toUpperCase().slice(0, 8);
+    if (msg.type === 'join' || msg.type === 'JOIN') {
+      const code = sanitizeRoom(msg.room);
       if (!code) return;
-      if (currentRoom && rooms.has(currentRoom)) {
-        rooms.get(currentRoom).delete(ws);
-        broadcastRoomInfo(currentRoom);
-      }
+      if (!rooms.has(code) && rooms.size >= MAX_ROOMS) return;
+
+      leaveCurrentRoom(ws);
       if (!rooms.has(code)) rooms.set(code, new Map());
-      rooms.get(code).set(ws, { id: msg.id || msg.name || 'Driver' });
-      currentRoom = code;
-      broadcastRoomInfo(code);
+      const room = rooms.get(code);
+      if (room.size >= MAX_PLAYERS_PER_ROOM) return;
+
+      const requestedName = (msg.player && msg.player.name) || msg.name || msg.id || 'Driver';
+      ws.playerName = sanitizeName(requestedName);
+      ws.roomCode = code;
+      room.set(ws.clientId, { ws, name: ws.playerName });
+
+      const peers = [];
+      for (const [peerId, entry] of room.entries()) {
+        if (peerId !== ws.clientId) {
+          peers.push({ id: peerId, name: entry.name });
+        }
+      }
+
+      ws.send(JSON.stringify({
+        type: 'joined',
+        id: ws.clientId,
+        room: code,
+        playerCount: room.size,
+        peers,
+      }));
+
+      broadcastToRoom(code, {
+        type: 'peer_joined',
+        id: ws.clientId,
+        name: ws.playerName,
+        playerCount: room.size,
+      }, ws.clientId);
+
+      broadcastToRoom(code, {
+        type: 'ROOM_INFO',
+        room: code,
+        count: room.size,
+      });
       return;
     }
 
-    if (currentRoom && rooms.has(currentRoom)) {
-      const room = rooms.get(currentRoom);
-      const out = JSON.stringify({ ...msg, room: currentRoom });
-      for (const client of room.keys()) {
-        if (client !== ws && client.readyState === WebSocket.OPEN) {
-          client.send(out);
-        }
-      }
+    if ((msg.type === 'state' || msg.type === 'STATE') && ws.roomCode && rooms.has(ws.roomCode)) {
+      const pData = msg.player && typeof msg.player === 'object' ? msg.player : msg;
+      broadcastToRoom(ws.roomCode, {
+        type: 'STATE',
+        room: ws.roomCode,
+        player: {
+          id: ws.clientId,
+          name: ws.playerName,
+          x: Number(pData.x) || 0,
+          y: Number(pData.y) || 0,
+          angle: Number(pData.angle) || 0,
+          vx: Number(pData.vx) || 0,
+          vy: Number(pData.vy) || 0,
+          speed: Number(pData.speed) || 0,
+          score: Number(pData.score) || 0,
+          heat: Number(pData.heat) || 0,
+          color: typeof pData.color === 'string' ? pData.color.slice(0, 12) : '#38bdf8',
+          taunt: typeof pData.taunt === 'string' ? pData.taunt.trim().slice(0, 40) : '',
+        },
+      }, ws.clientId);
     }
   });
 
-  ws.on('close', () => {
-    if (currentRoom && rooms.has(currentRoom)) {
-      const room = rooms.get(currentRoom);
-      room.delete(ws);
-      if (room.size === 0) rooms.delete(currentRoom);
-      else broadcastRoomInfo(currentRoom);
-    }
-  });
+  ws.on('close', () => leaveCurrentRoom(ws));
+  ws.on('error', () => leaveCurrentRoom(ws));
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(\`Getaway Drift Relay running on 0.0.0.0:\${PORT}\`);
+  console.log(\`Getaway Drift server listening on 0.0.0.0:\${PORT}\`);
 });`,
           package: `{
-  "name": "getaway-drift-relay",
+  "name": "getaway-drift-multiplayer",
   "version": "1.0.0",
-  "description": "Railway-ready WebSocket room relay for Getaway Drift Multiplayer",
+  "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
   "engines": {
     "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
   }
 }`,
           appsscript: `// Google Apps Script (Code.gs) — Optional leaderboard & room registry
@@ -3165,3 +3324,9 @@ function doPost(e) {
     </script>
   </body>
 </html>
+```[cite: 1, 5]
+
+<FollowUp
+  label="Ready to push to GitHub and redeploy on Railway?"
+  query="What git commands should I run to commit public/index.html and server.js and trigger a redeploy on Railway?"
+/>
