@@ -22,7 +22,6 @@ app.get("/health", (req, res) => {
     players: totalPlayers,
   });
 });
-
 app.use(express.static(publicDir));
 
 app.get("*", (req, res) => {
