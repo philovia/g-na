@@ -3251,6 +3251,7 @@
         function render3D(dt, nowSec) {
           if (!useWebGL || !scene3d.renderer) return;
           const p = state.player;
+          const isHoodPov = state.cameraMode === "HOOD";
           const standings = getSortedStandings();
           const myRankIndex = Math.max(
             0,
@@ -3290,22 +3291,28 @@
                 scene3d.playerFlame.scale.set(1, s, 1);
               }
             }
-            const bannerLabel = `P${myRankIndex + 1} • ${p.name}${
-              p.raceFinished ? " 🏆" : ""
-            }`;
-            updateBannerSpriteIfNeeded(
-              scene3d.playerBannerSprite,
-              {
-                get value() {
-                  return scene3d.playerBannerText;
-                },
-                set value(v) {
-                  scene3d.playerBannerText = v;
-                },
-              },
-              bannerLabel,
-              p.color
-            );
+            if (scene3d.playerBannerSprite) {
+              // Hide the player's own overhead banner in Hood POV so it never blocks the cockpit/hood view.
+              scene3d.playerBannerSprite.visible = !isHoodPov;
+              if (!isHoodPov) {
+                const bannerLabel = `P${myRankIndex + 1} • ${p.name}${
+                  p.raceFinished ? " 🏆" : ""
+                }`;
+                updateBannerSpriteIfNeeded(
+                  scene3d.playerBannerSprite,
+                  {
+                    get value() {
+                      return scene3d.playerBannerText;
+                    },
+                    set value(v) {
+                      scene3d.playerBannerText = v;
+                    },
+                  },
+                  bannerLabel,
+                  p.color
+                );
+              }
+            }
           }
 
           scene3d.sunLight.position.set(px3 + 45, py3 + 78, pz3 + 38);
@@ -3565,7 +3572,7 @@
           let lookAheadDist = 8.5;
           let lookHeight = py3 + 1.55;
 
-          if (state.cameraMode === "HOOD") {
+          if (isHoodPov) {
             desiredCamX = px3 + camForward3X * 0.9;
             desiredCamY = py3 + 1.35;
             desiredCamZ = pz3 + camForward3Z * 0.9;
@@ -3771,6 +3778,7 @@
           const w = els.canvas.width;
           const h = els.canvas.height;
           const p = state.player;
+          const isHoodPov = state.cameraMode === "HOOD";
           const standings = getSortedStandings();
           const myRankIndex = Math.max(
             0,
@@ -3863,9 +3871,12 @@
           ctx.rotate(p.angle);
           ctx.fillStyle = p.color;
           ctx.fillRect(-12, -6.5, 24, 13);
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "bold 12px Inter, sans-serif";
-          ctx.fillText(`P${myRankIndex + 1} • ${p.name}`, -26, -18);
+          if (!isHoodPov) {
+            // Omit the player's floating label in Hood POV so only rivals and exterior views show it.
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.fillText(`P${myRankIndex + 1} • ${p.name}`, -26, -18);
+          }
           ctx.restore();
 
           ctx.restore();
