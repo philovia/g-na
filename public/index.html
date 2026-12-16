@@ -1901,7 +1901,10 @@
           ) {
             peer.x = gridPos.x;
             peer.y = gridPos.y;
+            peer.targetX = gridPos.x;
+            peer.targetY = gridPos.y;
             peer.angle = gridPos.angle;
+            peer.targetAngle = gridPos.angle;
             peer.speed = 0;
           }
           return gridPos;
@@ -1936,7 +1939,10 @@
               ) {
                 peer.x = gridPos.x;
                 peer.y = gridPos.y;
+                peer.targetX = gridPos.x;
+                peer.targetY = gridPos.y;
                 peer.angle = gridPos.angle;
+                peer.targetAngle = gridPos.angle;
                 peer.speed = 0;
               }
             }
@@ -4993,7 +4999,112 @@
         // =========================================================================
         let socket = null;
         let reconnectTimer = null;
+        let reconnectAttempt = 0;
         let lastStateSentAt = 0;
+        let intentionalDisconnect = false;
+        const PEER_GRACE_SECONDS = 4.5;
+        const recentPeerJoinTimestamps = new Map();
+        const recentPeerLeaveTimestamps = new Map();
+
+        function createPeerRecord(id, raw = {}, fallbackJoinedAt = Date.now()) {
+          const initX = Number.isFinite(Number(raw.x))
+            ? Number(raw.x)
+            : CIRCUIT_WAYPOINTS[0].x;
+          const initY = Number.isFinite(Number(raw.y))
+            ? Number(raw.y)
+            : CIRCUIT_WAYPOINTS[0].y;
+          const initAngle = Number.isFinite(Number(raw.angle))
+            ? Number(raw.angle)
+            : 0;
+          const initSpeed = Number(raw.speed) || 0;
+          return {
+            id,
+            name: raw.name || "Driver",
+            x: initX,
+            y: initY,
+            targetX: initX,
+            targetY: initY,
+            angle: initAngle,
+            targetAngle: initAngle,
+            vx: Number(raw.vx) || 0,
+            vy: Number(raw.vy) || 0,
+            speed: initSpeed,
+            gear: Number(raw.gear) || 1,
+            profile: raw.profile || "HYPER_ARCADE",
+            boosting: Boolean(raw.boosting),
+            score: Number(raw.score) || 0,
+            color: raw.color || "#38bdf8",
+            lap: Number(raw.lap) || 1,
+            checkpointIndex: Number(raw.checkpointIndex) || 0,
+            raceFinished: Boolean(raw.raceFinished),
+            totalRaceTime: Number(raw.totalRaceTime) || 0,
+            hasMoved:
+              Boolean(raw.hasMoved) ||
+              initSpeed > 4 ||
+              Math.hypot(
+                initX - CIRCUIT_WAYPOINTS[0].x,
+                initY - CIRCUIT_WAYPOINTS[0].y
+              ) > 95,
+            joinedAt: Number.isFinite(Number(raw.joinedAt))
+              ? Number(raw.joinedAt)
+              : fallbackJoinedAt,
+            lastSeenAt: performance.now(),
+            graceTimer: 0,
+          };
+        }
+
+        function interpolatePeers(dt) {
+          const nowMs = performance.now();
+          const posLerp = Math.min(1, 14.0 * dt);
+          const rotLerp = Math.min(1, 16.0 * dt);
+
+          for (const [peerId, peer] of state.peers.entries()) {
+            if (!peer) continue;
+
+            // Keep peers in grace period if a brief socket/packet hiccup occurs
+            if ((peer.graceTimer || 0) > 0) {
+              peer.graceTimer = Math.max(0, peer.graceTimer - dt);
+              if (
+                peer.graceTimer <= 0 &&
+                nowMs - (peer.lastSeenAt || 0) > PEER_GRACE_SECONDS * 1000
+              ) {
+                state.peers.delete(peerId);
+                state.carHitCooldowns.delete(peerId);
+                realignRoomGridPositions(false);
+                updatePeerCountUi();
+                syncRoomHostUi(true);
+                renderLobbyPlayersList();
+                continue;
+              }
+            }
+
+            if (
+              Number.isFinite(peer.targetX) &&
+              Number.isFinite(peer.targetY)
+            ) {
+              const dx = peer.targetX - peer.x;
+              const dy = peer.targetY - peer.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 260) {
+                // Snap large teleports/resets immediately
+                peer.x = peer.targetX;
+                peer.y = peer.targetY;
+              } else {
+                peer.x += dx * posLerp;
+                peer.y += dy * posLerp;
+              }
+            }
+
+            if (Number.isFinite(peer.targetAngle)) {
+              let diff = peer.targetAngle - peer.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              peer.angle += diff * rotLerp;
+              while (peer.angle > Math.PI) peer.angle -= Math.PI * 2;
+              while (peer.angle < -Math.PI) peer.angle += Math.PI * 2;
+            }
+          }
+        }
 
         function setNetUi(statusText, dotClass, relayDetail = "") {
           if (els.netStatus) els.netStatus.textContent = statusText;
@@ -5036,6 +5147,26 @@
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
           }
+
+          const targetUrl = normalizeRelayUrl(
+            customUrl ||
+              state.relayUrl ||
+              (els.inputRelayUrl && els.inputRelayUrl.value)
+          );
+          const sameEndpoint =
+            socket &&
+            state.relayUrl === targetUrl &&
+            (socket.readyState === WebSocket.OPEN ||
+              socket.readyState === WebSocket.CONNECTING);
+
+          if (sameEndpoint) {
+            if (socket.readyState === WebSocket.OPEN) {
+              sendJoinRoom();
+            }
+            return;
+          }
+
+          intentionalDisconnect = true;
           try {
             if (
               socket &&
@@ -5045,12 +5176,8 @@
               socket.close();
             }
           } catch {}
+          intentionalDisconnect = false;
 
-          const targetUrl = normalizeRelayUrl(
-            customUrl ||
-              state.relayUrl ||
-              (els.inputRelayUrl && els.inputRelayUrl.value)
-          );
           state.relayUrl = targetUrl;
           if (
             els.inputRelayUrl &&
@@ -5060,13 +5187,14 @@
           }
 
           setNetUi(
-            "Connecting...",
+            reconnectAttempt > 0 ? "Reconnecting..." : "Connecting...",
             "bg-amber-400",
             `Connecting to relay (${targetUrl}) for Room ${state.roomCode}...`
           );
 
+          let nextSocket;
           try {
-            socket = new WebSocket(targetUrl);
+            nextSocket = new WebSocket(targetUrl);
           } catch {
             setNetUi(
               "Offline / Local",
@@ -5075,19 +5203,26 @@
             );
             return;
           }
+          socket = nextSocket;
 
-          socket.addEventListener("open", () => {
+          nextSocket.addEventListener("open", () => {
+            if (socket !== nextSocket) return;
+            reconnectAttempt = 0;
             state.connected = true;
-            state.myJoinedAt = Date.now();
+            if (!state.myJoinedAt || state.myJoinedAt <= 1) {
+              state.myJoinedAt = Date.now();
+            }
             setNetUi(
               "Grid Online",
               "bg-emerald-400",
               `Connected to relay (${targetUrl}) in Room ${state.roomCode}.`
             );
             sendJoinRoom();
+            sendPlayerState(performance.now(), true);
           });
 
-          socket.addEventListener("message", (event) => {
+          nextSocket.addEventListener("message", (event) => {
+            if (socket !== nextSocket) return;
             let msg;
             try {
               msg = JSON.parse(event.data);
@@ -5097,90 +5232,143 @@
             if (!msg || typeof msg.type !== "string") return;
 
             if (msg.type === "joined") {
-              state.myId = msg.id;
-              state.roomCode = msg.room || state.roomCode;
-              const hasExistingPeers =
-                Array.isArray(msg.peers) && msg.peers.length > 0;
-              state.myJoinedAt = hasExistingPeers
-                ? Date.now()
-                : Math.min(state.myJoinedAt || Date.now(), Date.now() - 10000);
-              updateLobbyRoomDisplay();
-              if (Array.isArray(msg.peers)) {
-                msg.peers.forEach((peer, idx) => {
-                  if (peer && peer.id && peer.id !== state.myId) {
-                    state.peers.set(peer.id, {
-                      id: peer.id,
-                      name: peer.name || "Driver",
-                      x: CIRCUIT_WAYPOINTS[0].x,
-                      y: CIRCUIT_WAYPOINTS[0].y,
-                      angle: 0,
-                      speed: 0,
-                      gear: 1,
-                      color: "#38bdf8",
-                      lap: 1,
-                      checkpointIndex: 0,
-                      raceFinished: false,
-                      totalRaceTime: 0,
-                      hasMoved: false,
-                      joinedAt: Number.isFinite(peer.joinedAt)
-                        ? peer.joinedAt
-                        : state.myJoinedAt - 5000 + idx,
-                    });
-                  }
-                });
+              const previousId = state.myId;
+              state.myId = msg.id || state.myId;
+              if (previousId && state.myId && previousId !== state.myId) {
+                state.peers.delete(previousId);
               }
+              state.roomCode = msg.room || state.roomCode;
+              const peerList = Array.isArray(msg.peers) ? msg.peers : [];
+              const hasExistingPeers = peerList.length > 0;
+              if (!state.myJoinedAt || state.myJoinedAt <= 1) {
+                state.myJoinedAt = hasExistingPeers
+                  ? Date.now()
+                  : Date.now() - 10000;
+              }
+              updateLobbyRoomDisplay();
+
+              const activeRosterIds = new Set();
+              peerList.forEach((peer, idx) => {
+                if (!peer || !peer.id || peer.id === state.myId) return;
+                activeRosterIds.add(peer.id);
+                const existing = state.peers.get(peer.id);
+                if (existing) {
+                  existing.name = peer.name || existing.name || "Driver";
+                  existing.lastSeenAt = performance.now();
+                  existing.graceTimer = 0;
+                  if (Number.isFinite(Number(peer.joinedAt))) {
+                    existing.joinedAt = Number(peer.joinedAt);
+                  }
+                } else {
+                  state.peers.set(
+                    peer.id,
+                    createPeerRecord(
+                      peer.id,
+                      {
+                        ...peer,
+                        joinedAt: Number.isFinite(Number(peer.joinedAt))
+                          ? Number(peer.joinedAt)
+                          : state.myJoinedAt - 5000 + idx,
+                      },
+                      state.myJoinedAt - 5000 + idx
+                    )
+                  );
+                }
+              });
+
+              for (const [knownId, knownPeer] of state.peers.entries()) {
+                if (!activeRosterIds.has(knownId) && knownPeer) {
+                  knownPeer.graceTimer = PEER_GRACE_SECONDS;
+                }
+              }
+
               realignRoomGridPositions(false);
               updatePeerCountUi();
               syncRoomHostUi(true);
               renderLobbyPlayersList();
-              showToast(`JOINED GRID ${state.roomCode}`, "emerald");
               return;
             }
 
             if (msg.type === "peer_joined") {
-              if (msg.id && msg.id !== state.myId && !state.peers.has(msg.id)) {
-                state.peers.set(msg.id, {
-                  id: msg.id,
-                  name: msg.name || "Driver",
-                  x: CIRCUIT_WAYPOINTS[0].x,
-                  y: CIRCUIT_WAYPOINTS[0].y,
-                  angle: 0,
-                  speed: 0,
-                  gear: 1,
-                  color: "#38bdf8",
-                  lap: 1,
-                  checkpointIndex: 0,
-                  raceFinished: false,
-                  totalRaceTime: 0,
-                  hasMoved: false,
-                  joinedAt: Number.isFinite(msg.joinedAt)
-                    ? msg.joinedAt
-                    : Date.now(),
-                });
+              const peerId = msg.id;
+              if (!peerId || peerId === state.myId) return;
+              const nowMs = performance.now();
+              const lastJoinMs = recentPeerJoinTimestamps.get(peerId) || 0;
+              recentPeerJoinTimestamps.set(peerId, nowMs);
+
+              const existing = state.peers.get(peerId);
+              if (existing) {
+                existing.name = msg.name || existing.name || "Driver";
+                existing.lastSeenAt = nowMs;
+                existing.graceTimer = 0;
+                if (Number.isFinite(Number(msg.joinedAt))) {
+                  existing.joinedAt = Math.min(
+                    existing.joinedAt,
+                    Number(msg.joinedAt)
+                  );
+                }
+                renderLobbyPlayersList();
+                return;
               }
+
+              state.peers.set(
+                peerId,
+                createPeerRecord(
+                  peerId,
+                  {
+                    id: peerId,
+                    name: msg.name || "Driver",
+                    joinedAt: Number.isFinite(Number(msg.joinedAt))
+                      ? Number(msg.joinedAt)
+                      : Date.now(),
+                  },
+                  Date.now()
+                )
+              );
               realignRoomGridPositions(false);
               updatePeerCountUi();
               syncRoomHostUi(true);
               renderLobbyPlayersList();
-              if (msg.name) showToast(`${msg.name} entered the grid`, "cyan");
+              if (msg.name && nowMs - lastJoinMs > 1800) {
+                showToast(`${msg.name} entered the grid`, "cyan");
+              }
               return;
             }
 
             if (msg.type === "peer_left") {
-              if (msg.id) {
-                state.peers.delete(msg.id);
-                state.carHitCooldowns.delete(msg.id);
+              const peerId = msg.id;
+              if (!peerId) return;
+              const nowMs = performance.now();
+              const lastLeaveMs = recentPeerLeaveTimestamps.get(peerId) || 0;
+              recentPeerLeaveTimestamps.set(peerId, nowMs);
+
+              const existing = state.peers.get(peerId);
+              if (existing) {
+                // Enter a short grace window so transient packet drops/reconnects don't thrash room state
+                existing.graceTimer = Math.max(
+                  existing.graceTimer || 0,
+                  PEER_GRACE_SECONDS
+                );
+                if (nowMs - lastLeaveMs > 2500) {
+                  state.peers.delete(peerId);
+                  state.carHitCooldowns.delete(peerId);
+                  realignRoomGridPositions(false);
+                  updatePeerCountUi();
+                  syncRoomHostUi(true);
+                  renderLobbyPlayersList();
+                }
               }
-              realignRoomGridPositions(false);
-              updatePeerCountUi();
-              syncRoomHostUi(true);
-              renderLobbyPlayersList();
               return;
             }
 
             if (msg.type === "ROOM_INFO") {
               if (typeof msg.count === "number" && els.peerCount) {
-                els.peerCount.textContent = `${msg.count}P`;
+                const expectedPeers = Math.max(0, msg.count - 1);
+                if (state.peers.size === expectedPeers || msg.count <= 1) {
+                  els.peerCount.textContent = `${msg.count}P`;
+                } else {
+                  els.peerCount.textContent = `${1 + state.peers.size}P`;
+                }
               }
               syncRoomHostUi(true);
               renderLobbyPlayersList();
@@ -5191,12 +5379,15 @@
               const pd =
                 msg.player && typeof msg.player === "object" ? msg.player : msg;
               if (!pd.id || pd.id === state.myId) return;
-              const existing = state.peers.get(pd.id) || {};
+              const nowMs = performance.now();
+              const existing = state.peers.get(pd.id);
               const parsedTaunt = String(pd.taunt || "");
-              let parsedLap = existing.lap || 1;
-              let parsedCp = existing.checkpointIndex || 0;
-              let parsedFinished = Boolean(existing.raceFinished);
-              let parsedTime = existing.totalRaceTime || 0;
+              let parsedLap = existing ? existing.lap || 1 : 1;
+              let parsedCp = existing ? existing.checkpointIndex || 0 : 0;
+              let parsedFinished = existing
+                ? Boolean(existing.raceFinished)
+                : false;
+              let parsedTime = existing ? existing.totalRaceTime || 0 : 0;
 
               const m = parsedTaunt.match(/L(\d+)\/(\d+)\s+S(\d+)/);
               if (m) {
@@ -5218,7 +5409,8 @@
               const atkMatch = parsedTaunt.match(
                 /ATK:(PULSE_MINE|SHOCKWAVE|EMP_SLAM)/
               );
-              if (atkMatch && parsedTaunt !== existing._lastAtkTag) {
+              const lastAtkTag = existing ? existing._lastAtkTag : "";
+              if (atkMatch && parsedTaunt !== lastAtkTag) {
                 const atkType = atkMatch[1];
                 const pAngle = Number(pd.angle) || 0;
                 const pX = Number(pd.x) || 0;
@@ -5228,18 +5420,20 @@
 
                 if (atkType === "PULSE_MINE") {
                   state.roadMines.push({
-                    id: `peer_mine_${pd.id}_${performance.now()}`,
+                    id: `peer_mine_${pd.id}_${nowMs}`,
                     ownerId: pd.id,
-                    ownerName: pd.name || existing.name || "Rival",
+                    ownerName:
+                      pd.name || (existing && existing.name) || "Rival",
                     x: pX - fX * 36,
                     y: pY - fY * 36,
                     ttl: 18,
                   });
                 } else if (atkType === "SHOCKWAVE") {
                   state.shockwaves.push({
-                    id: `peer_wave_${pd.id}_${performance.now()}`,
+                    id: `peer_wave_${pd.id}_${nowMs}`,
                     ownerId: pd.id,
-                    ownerName: pd.name || existing.name || "Rival",
+                    ownerName:
+                      pd.name || (existing && existing.name) || "Rival",
                     x: pX + fX * 42,
                     y: pY + fY * 42,
                     vx: fX * 780,
@@ -5254,7 +5448,7 @@
                   );
                   if (distToMe < 250) {
                     applyHitEffectToPlayer(
-                      pd.name || existing.name || "Rival EMP",
+                      pd.name || (existing && existing.name) || "Rival EMP",
                       0.45,
                       0,
                       0
@@ -5264,7 +5458,8 @@
               }
 
               const pickupMatch = parsedTaunt.match(/PKUP:(atk_\d+):(\d+)/);
-              if (pickupMatch && parsedTaunt !== existing._lastPickupTag) {
+              const lastPickupTag = existing ? existing._lastPickupTag : "";
+              if (pickupMatch && parsedTaunt !== lastPickupTag) {
                 const claimedId = pickupMatch[1];
                 const claimedPk = state.roadPickups.find(
                   (item) => item.id === claimedId
@@ -5278,8 +5473,9 @@
               const incomingSpeed = Number(pd.speed) || 0;
               const incomingX = Number(pd.x);
               const incomingY = Number(pd.y);
+              const incomingAngle = Number(pd.angle) || 0;
               const hasMoved =
-                Boolean(existing.hasMoved) ||
+                Boolean(existing && existing.hasMoved) ||
                 incomingSpeed > 4 ||
                 (Number.isFinite(incomingX) &&
                   Number.isFinite(incomingY) &&
@@ -5288,45 +5484,70 @@
                     incomingY - CIRCUIT_WAYPOINTS[0].y
                   ) > 95);
 
-              const incomingJoinedAt = Number.isFinite(pd.joinedAt)
-                ? pd.joinedAt
-                : Number.isFinite(existing.joinedAt)
+              const incomingJoinedAt = Number.isFinite(Number(pd.joinedAt))
+                ? Number(pd.joinedAt)
+                : existing && Number.isFinite(existing.joinedAt)
                 ? existing.joinedAt
                 : Date.now();
 
-              const wasNewPeer = !state.peers.has(pd.id);
-              state.peers.set(pd.id, {
-                ...existing,
-                _lastAtkTag: atkMatch ? parsedTaunt : existing._lastAtkTag,
-                _lastPickupTag: pickupMatch
-                  ? parsedTaunt
-                  : existing._lastPickupTag,
-                id: pd.id,
-                name: pd.name || existing.name || "Driver",
-                x: Number.isFinite(incomingX) ? incomingX : existing.x || 0,
-                y: Number.isFinite(incomingY) ? incomingY : existing.y || 0,
-                angle: Number(pd.angle) || 0,
-                vx: Number(pd.vx) || 0,
-                vy: Number(pd.vy) || 0,
-                speed: incomingSpeed,
-                gear: Number(pd.gear) || 1,
-                profile: pd.profile || "HYPER_ARCADE",
-                boosting: Boolean(pd.boosting),
-                score: Number(pd.score) || 0,
-                color: pd.color || existing.color || "#38bdf8",
-                lap: parsedLap,
-                checkpointIndex: parsedCp,
-                raceFinished: parsedFinished,
-                totalRaceTime: parsedTime,
-                hasMoved,
-                joinedAt: incomingJoinedAt,
-              });
-              if (wasNewPeer) {
+              if (!existing) {
+                const created = createPeerRecord(
+                  pd.id,
+                  {
+                    ...pd,
+                    x: Number.isFinite(incomingX)
+                      ? incomingX
+                      : CIRCUIT_WAYPOINTS[0].x,
+                    y: Number.isFinite(incomingY)
+                      ? incomingY
+                      : CIRCUIT_WAYPOINTS[0].y,
+                    angle: incomingAngle,
+                    speed: incomingSpeed,
+                    lap: parsedLap,
+                    checkpointIndex: parsedCp,
+                    raceFinished: parsedFinished,
+                    totalRaceTime: parsedTime,
+                    hasMoved,
+                    joinedAt: incomingJoinedAt,
+                  },
+                  incomingJoinedAt
+                );
+                created._lastAtkTag = atkMatch ? parsedTaunt : "";
+                created._lastPickupTag = pickupMatch ? parsedTaunt : "";
+                state.peers.set(pd.id, created);
                 realignRoomGridPositions(false);
                 updatePeerCountUi();
+                syncRoomHostUi(true);
+                renderLobbyPlayersList();
+              } else {
+                existing._lastAtkTag = atkMatch
+                  ? parsedTaunt
+                  : existing._lastAtkTag;
+                existing._lastPickupTag = pickupMatch
+                  ? parsedTaunt
+                  : existing._lastPickupTag;
+                existing.name = pd.name || existing.name || "Driver";
+                if (Number.isFinite(incomingX)) existing.targetX = incomingX;
+                if (Number.isFinite(incomingY)) existing.targetY = incomingY;
+                existing.targetAngle = incomingAngle;
+                existing.vx = Number(pd.vx) || 0;
+                existing.vy = Number(pd.vy) || 0;
+                existing.speed = incomingSpeed;
+                existing.gear = Number(pd.gear) || 1;
+                existing.profile =
+                  pd.profile || existing.profile || "HYPER_ARCADE";
+                existing.boosting = Boolean(pd.boosting);
+                existing.score = Number(pd.score) || 0;
+                existing.color = pd.color || existing.color || "#38bdf8";
+                existing.lap = parsedLap;
+                existing.checkpointIndex = parsedCp;
+                existing.raceFinished = parsedFinished;
+                existing.totalRaceTime = parsedTime;
+                existing.hasMoved = hasMoved;
+                existing.joinedAt = incomingJoinedAt;
+                existing.lastSeenAt = nowMs;
+                existing.graceTimer = 0;
               }
-              syncRoomHostUi(true);
-              renderLobbyPlayersList();
               return;
             }
 
@@ -5335,38 +5556,63 @@
             }
           });
 
-          socket.addEventListener("close", () => {
+          nextSocket.addEventListener("close", () => {
+            if (socket !== nextSocket) return;
+            socket = null;
             state.connected = false;
-            state.peers.clear();
-            state.carHitCooldowns.clear();
-            realignRoomGridPositions(false);
+
+            // Keep existing peers in a grace window instead of wiping them abruptly
+            for (const peer of state.peers.values()) {
+              if (peer) {
+                peer.graceTimer = Math.max(
+                  peer.graceTimer || 0,
+                  PEER_GRACE_SECONDS
+                );
+              }
+            }
+
             updatePeerCountUi();
-            syncRoomHostUi(true);
+            syncRoomHostUi(false);
             renderLobbyPlayersList();
-            setNetUi(
-              "Offline / Local",
-              "bg-amber-400",
-              `Disconnected from relay in Room ${state.roomCode}.`
-            );
-            reconnectTimer = setTimeout(
-              () => connectWebSocket(state.relayUrl),
-              2500
-            );
+
+            if (!intentionalDisconnect) {
+              const delayMs = Math.min(
+                10000,
+                1200 * Math.pow(1.5, Math.min(reconnectAttempt, 5))
+              );
+              reconnectAttempt += 1;
+              setNetUi(
+                "Reconnecting...",
+                "bg-amber-400",
+                `Connection interrupted in Room ${state.roomCode}; retrying...`
+              );
+              reconnectTimer = setTimeout(
+                () => connectWebSocket(state.relayUrl),
+                delayMs
+              );
+            } else {
+              setNetUi(
+                "Offline / Local",
+                "bg-slate-400",
+                `Disconnected from relay in Room ${state.roomCode}.`
+              );
+            }
           });
 
-          socket.addEventListener("error", () => {
+          nextSocket.addEventListener("error", () => {
+            if (socket !== nextSocket) return;
             state.connected = false;
             setNetUi(
-              "Offline / Local",
-              "bg-rose-400",
-              `Relay connection error for Room ${state.roomCode}.`
+              "Reconnecting...",
+              "bg-amber-400",
+              `Transient relay issue in Room ${state.roomCode}.`
             );
           });
         }
 
         function sendPlayerState(nowMs, forceImmediate = false) {
           if (!socket || socket.readyState !== WebSocket.OPEN) return;
-          if (!forceImmediate && nowMs - lastStateSentAt < 65) return;
+          if (!forceImmediate && nowMs - lastStateSentAt < 50) return;
           lastStateSentAt = nowMs;
 
           const p = state.player;
@@ -6013,6 +6259,7 @@
           const nowSec = nowMs / 1000;
 
           updatePlayerPhysics(dt);
+          interpolatePeers(dt);
           sendPlayerState(nowMs);
           updateHudAndMinimap();
 
