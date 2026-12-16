@@ -174,6 +174,22 @@
           </div>
 
           <div
+            class="flex items-center justify-between text-[10px] font-bold text-amber-300/95"
+          >
+            <span
+              >Host:
+              <strong id="hud-host-name" class="text-white"
+                >AceDriver</strong
+              ></span
+            >
+            <span
+              id="hud-host-role"
+              class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+              >RACE HOST</span
+            >
+          </div>
+
+          <div
             class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-700/60 tabular-nums"
           >
             <div>
@@ -689,6 +705,14 @@
           </div>
 
           <div
+            id="lobby-host-banner"
+            class="text-xs font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-400/35 rounded-xl px-3 py-2"
+          >
+            👑 Race Host: AceDriver — You can launch the grid and start the
+            race.
+          </div>
+
+          <div
             id="modal-error"
             class="hidden text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-xl px-3 py-2"
           ></div>
@@ -696,6 +720,7 @@
           <!-- Bottom Action Bar: Launch Grid + Sound Toggle -->
           <div class="flex items-stretch gap-3 pt-1">
             <button
+              id="btn-launch-grid"
               type="submit"
               class="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-sm sm:text-base font-black uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/25 transition cursor-pointer"
             >
@@ -1539,6 +1564,9 @@
           roomCode: "DRIFT9",
           relayUrl: DEFAULT_RELAY_URL,
           myId: null,
+          myJoinedAt: 1,
+          lastAnnouncedHostId: null,
+          lastStartSignalKey: "",
           connected: false,
           cameraShake: 0,
           smoothedCamYaw: 0,
@@ -1605,6 +1633,8 @@
           netStatus: document.getElementById("net-status"),
           roomDisplay: document.getElementById("room-display"),
           peerCount: document.getElementById("peer-count"),
+          hudHostName: document.getElementById("hud-host-name"),
+          hudHostRole: document.getElementById("hud-host-role"),
           hudLap: document.getElementById("hud-lap"),
           hudLapTime: document.getElementById("hud-lap-time"),
           hudBestLap: document.getElementById("hud-best-lap"),
@@ -1627,6 +1657,8 @@
           btnCloseModal: document.getElementById("btn-close-modal"),
           btnNewCode: document.getElementById("btn-new-code"),
           btnConnectRoom: document.getElementById("btn-connect-room"),
+          btnLaunchGrid: document.getElementById("btn-launch-grid"),
+          lobbyHostBanner: document.getElementById("lobby-host-banner"),
           lobbyRoomInline: document.getElementById("lobby-room-inline"),
           lobbyRelayStatus: document.getElementById("lobby-relay-status"),
           lobbySoundBtn: document.getElementById("lobby-sound-btn"),
@@ -1664,6 +1696,130 @@
           rightCamera: null,
           initialized: false,
         };
+
+        // =========================================================================
+        // 3A. ROOM HOST AUTHORITY & AUTOMATIC HANDOVER
+        // =========================================================================
+        function getRoomParticipantsOrdered() {
+          const selfId = state.myId || "self";
+          const participants = [
+            {
+              id: selfId,
+              name: state.player.name || "AceDriver",
+              color: state.player.color || "#00f0ff",
+              lap: state.lap || 1,
+              joinedAt: state.myJoinedAt || 1,
+              isSelf: true,
+            },
+          ];
+          for (const [peerId, peer] of state.peers.entries()) {
+            if (!peerId || peerId === selfId) continue;
+            participants.push({
+              id: peerId,
+              name: peer.name || "Driver",
+              color: peer.color || "#38bdf8",
+              lap: peer.lap || 1,
+              joinedAt: Number.isFinite(peer.joinedAt)
+                ? peer.joinedAt
+                : 9999999999999,
+              isSelf: false,
+            });
+          }
+          participants.sort((a, b) => {
+            if (a.joinedAt !== b.joinedAt) return a.joinedAt - b.joinedAt;
+            return String(a.id).localeCompare(String(b.id));
+          });
+          return participants;
+        }
+
+        function getRoomHost() {
+          const ordered = getRoomParticipantsOrdered();
+          return (
+            ordered[0] || {
+              id: state.myId || "self",
+              name: state.player.name || "AceDriver",
+              isSelf: true,
+            }
+          );
+        }
+
+        function isCurrentPlayerHost() {
+          const host = getRoomHost();
+          return Boolean(host && host.isSelf);
+        }
+
+        function syncRoomHostUi(announceHandover = true) {
+          const host = getRoomHost();
+          const amHost = isCurrentPlayerHost();
+
+          if (els.hudHostName) {
+            els.hudHostName.textContent = host ? host.name : state.player.name;
+          }
+          if (els.hudHostRole) {
+            if (amHost) {
+              els.hudHostRole.textContent = "RACE HOST";
+              els.hudHostRole.className =
+                "px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+            } else {
+              els.hudHostRole.textContent = "MEMBER";
+              els.hudHostRole.className =
+                "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600";
+            }
+          }
+
+          if (els.lobbyHostBanner) {
+            if (amHost) {
+              els.lobbyHostBanner.textContent = `👑 Race Host (${host.name}) — Only you can launch the grid and start the race.`;
+              els.lobbyHostBanner.className =
+                "text-xs font-bold text-emerald-300 bg-emerald-950/45 border border-emerald-400/40 rounded-xl px-3 py-2";
+            } else {
+              els.lobbyHostBanner.textContent = `🔒 Room Host is ${host.name} — Only the first/host player in ${state.roomCode} can launch the race.`;
+              els.lobbyHostBanner.className =
+                "text-xs font-bold text-amber-300 bg-amber-950/45 border border-amber-400/40 rounded-xl px-3 py-2";
+            }
+          }
+
+          if (els.btnLaunchGrid) {
+            els.btnLaunchGrid.disabled = !amHost;
+            els.btnLaunchGrid.textContent = amHost
+              ? "LAUNCH GRID"
+              : `HOST ONLY (${host.name})`;
+            els.btnLaunchGrid.classList.toggle("opacity-50", !amHost);
+            els.btnLaunchGrid.classList.toggle("cursor-not-allowed", !amHost);
+            els.btnLaunchGrid.classList.toggle("cursor-pointer", amHost);
+          }
+
+          if (els.btnRaceAgain) {
+            els.btnRaceAgain.disabled = !amHost;
+            els.btnRaceAgain.textContent = amHost
+              ? "Race Again"
+              : `Host Only (${host.name})`;
+            els.btnRaceAgain.classList.toggle("opacity-50", !amHost);
+            els.btnRaceAgain.classList.toggle("cursor-not-allowed", !amHost);
+          }
+
+          if (
+            announceHandover &&
+            host &&
+            host.id !== state.lastAnnouncedHostId
+          ) {
+            const hadPreviousHost = Boolean(state.lastAnnouncedHostId);
+            state.lastAnnouncedHostId = host.id;
+            if (hadPreviousHost && amHost) {
+              showToast(
+                `👑 YOU ARE NOW RACE HOST FOR ${state.roomCode} — YOU CAN LAUNCH THE RACE!`,
+                "emerald"
+              );
+            } else if (hadPreviousHost && !amHost) {
+              showToast(
+                `👑 ${String(host.name).toUpperCase()} IS NOW RACE HOST FOR ${
+                  state.roomCode
+                }`,
+                "amber"
+              );
+            }
+          }
+        }
 
         // =========================================================================
         // 3B. 5-CARS-PER-ROW STARTING GRID ALIGNMENT
@@ -1876,29 +2032,14 @@
           ) {
             els.inputRelayUrl.value = state.relayUrl || getDefaultRelayUrl();
           }
+          syncRoomHostUi(true);
           renderLobbyPlayersList();
         }
 
         function renderLobbyPlayersList() {
           if (!els.lobbyPlayerList) return;
-          const allPlayers = [
-            {
-              id: state.myId || "self",
-              name: `${state.player.name} (You)`,
-              color: state.player.color,
-              lap: state.lap,
-              isSelf: true,
-            },
-          ];
-          for (const peer of state.peers.values()) {
-            allPlayers.push({
-              id: peer.id,
-              name: peer.name || "Driver",
-              color: peer.color || "#38bdf8",
-              lap: peer.lap || 1,
-              isSelf: false,
-            });
-          }
+          const host = getRoomHost();
+          const allPlayers = getRoomParticipantsOrdered();
 
           if (els.lobbyPlayerCount) {
             els.lobbyPlayerCount.textContent = `${allPlayers.length} ${
@@ -1907,24 +2048,28 @@
           }
 
           els.lobbyPlayerList.innerHTML = allPlayers
-            .map(
-              (pl) =>
-                `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border ${
-                  pl.isSelf
-                    ? "border-indigo-400/50 text-white"
-                    : "border-slate-800 text-slate-200"
-                } text-xs font-bold">
+            .map((pl) => {
+              const isHostPlayer = host && pl.id === host.id;
+              return `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border ${
+                pl.isSelf
+                  ? "border-indigo-400/50 text-white"
+                  : "border-slate-800 text-slate-200"
+              } text-xs font-bold">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${
                     pl.color || "#38bdf8"
                   }"></span>
-                  <span class="truncate">${pl.name}</span>
+                  <span class="truncate">${pl.name}${
+                pl.isSelf ? " (You)" : ""
+              }${isHostPlayer ? " 👑" : ""}</span>
                 </div>
-                <span class="text-[10px] font-mono text-cyan-300 shrink-0">L${
-                  pl.lap
-                }/${state.targetLaps}</span>
-              </div>`
-            )
+                <span class="text-[10px] font-mono ${
+                  isHostPlayer ? "text-amber-300" : "text-cyan-300"
+                } shrink-0">${isHostPlayer ? "HOST • " : ""}L${pl.lap}/${
+                state.targetLaps
+              }</span>
+              </div>`;
+            })
             .join("");
         }
 
@@ -3802,7 +3947,6 @@
           const p = state.player;
           const minCarDist = CAR_COLLISION_RADIUS * 2;
 
-          // 1. Resolve player vs every peer car in the room
           for (const [peerId, peer] of state.peers.entries()) {
             if (!peer || !Number.isFinite(peer.x) || !Number.isFinite(peer.y))
               continue;
@@ -3827,7 +3971,6 @@
               const ny = dy / dist;
               const overlap = minCarDist - dist;
 
-              // Push both cars apart so they never overlap or stack
               p.x += nx * overlap * 0.65;
               p.y += ny * overlap * 0.65;
               peer.x -= nx * overlap * 0.35;
@@ -3872,7 +4015,6 @@
             }
           }
 
-          // 2. Keep remote/peer cars separated from each other too
           const peerList = Array.from(state.peers.values());
           for (let i = 0; i < peerList.length; i++) {
             for (let j = i + 1; j < peerList.length; j++) {
@@ -4083,17 +4225,39 @@
           }
         }
 
-        function triggerResetCountdown(keepBest = true) {
+        function triggerResetCountdown(
+          keepBest = true,
+          fromHostSignal = false
+        ) {
+          if (!fromHostSignal && !isCurrentPlayerHost()) {
+            const host = getRoomHost();
+            showToast(
+              `ONLY ROOM HOST (${String(
+                host ? host.name : "FIRST PLAYER"
+              ).toUpperCase()}) CAN START/RESET THE RACE`,
+              "amber"
+            );
+            return;
+          }
+
           resetRaceToStart(keepBest);
           state.resetCountdownActive = true;
           state.resetCountdownRemaining = 5.0;
           state.resetCountdownLastShown = 5;
+
+          if (!fromHostSignal && isCurrentPlayerHost()) {
+            const startTag = `HOST_START:${Date.now()}`;
+            state.player.taunt = startTag;
+            state.player.tauntExpiresAt = performance.now() + 2500;
+            sendPlayerState(performance.now(), true);
+          }
+
           if (els.resetCountdownOverlay && els.resetCountdownValue) {
             els.resetCountdownValue.textContent = "5";
             els.resetCountdownOverlay.classList.remove("hidden");
           }
           audioSys.playCountdownTick(false);
-          showToast("RESET COUNTDOWN: 5 SECONDS", "amber");
+          showToast("RACE COUNTDOWN: 5 SECONDS", "amber");
         }
 
         function applyHitEffectToPlayer(
@@ -4846,9 +5010,11 @@
               type: "join",
               room: cleanRoom,
               name: state.player.name,
+              joinedAt: state.myJoinedAt,
               player: {
                 name: state.player.name,
                 color: state.player.color,
+                joinedAt: state.myJoinedAt,
               },
             })
           );
@@ -4901,6 +5067,7 @@
 
           socket.addEventListener("open", () => {
             state.connected = true;
+            state.myJoinedAt = Date.now();
             setNetUi(
               "Grid Online",
               "bg-emerald-400",
@@ -4921,9 +5088,14 @@
             if (msg.type === "joined") {
               state.myId = msg.id;
               state.roomCode = msg.room || state.roomCode;
+              const hasExistingPeers =
+                Array.isArray(msg.peers) && msg.peers.length > 0;
+              state.myJoinedAt = hasExistingPeers
+                ? Date.now()
+                : Math.min(state.myJoinedAt || Date.now(), Date.now() - 10000);
               updateLobbyRoomDisplay();
               if (Array.isArray(msg.peers)) {
-                for (const peer of msg.peers) {
+                msg.peers.forEach((peer, idx) => {
                   if (peer && peer.id && peer.id !== state.myId) {
                     state.peers.set(peer.id, {
                       id: peer.id,
@@ -4939,12 +5111,16 @@
                       raceFinished: false,
                       totalRaceTime: 0,
                       hasMoved: false,
+                      joinedAt: Number.isFinite(peer.joinedAt)
+                        ? peer.joinedAt
+                        : state.myJoinedAt - 5000 + idx,
                     });
                   }
-                }
+                });
               }
               realignRoomGridPositions(false);
               updatePeerCountUi();
+              syncRoomHostUi(true);
               renderLobbyPlayersList();
               showToast(`JOINED GRID ${state.roomCode}`, "emerald");
               return;
@@ -4966,10 +5142,14 @@
                   raceFinished: false,
                   totalRaceTime: 0,
                   hasMoved: false,
+                  joinedAt: Number.isFinite(msg.joinedAt)
+                    ? msg.joinedAt
+                    : Date.now(),
                 });
               }
               realignRoomGridPositions(false);
               updatePeerCountUi();
+              syncRoomHostUi(true);
               renderLobbyPlayersList();
               if (msg.name) showToast(`${msg.name} entered the grid`, "cyan");
               return;
@@ -4982,6 +5162,7 @@
               }
               realignRoomGridPositions(false);
               updatePeerCountUi();
+              syncRoomHostUi(true);
               renderLobbyPlayersList();
               return;
             }
@@ -4990,6 +5171,7 @@
               if (typeof msg.count === "number" && els.peerCount) {
                 els.peerCount.textContent = `${msg.count}P`;
               }
+              syncRoomHostUi(true);
               renderLobbyPlayersList();
               return;
             }
@@ -5014,6 +5196,12 @@
                 parsedFinished = true;
                 const tm = parsedTaunt.match(/T([\d.]+)/);
                 if (tm) parsedTime = Number(tm[1]) || parsedTime;
+              }
+
+              const startMatch = parsedTaunt.match(/HOST_START:(\d+)/);
+              if (startMatch && startMatch[0] !== state.lastStartSignalKey) {
+                state.lastStartSignalKey = startMatch[0];
+                triggerResetCountdown(true, true);
               }
 
               const atkMatch = parsedTaunt.match(
@@ -5089,6 +5277,12 @@
                     incomingY - CIRCUIT_WAYPOINTS[0].y
                   ) > 95);
 
+              const incomingJoinedAt = Number.isFinite(pd.joinedAt)
+                ? pd.joinedAt
+                : Number.isFinite(existing.joinedAt)
+                ? existing.joinedAt
+                : Date.now();
+
               const wasNewPeer = !state.peers.has(pd.id);
               state.peers.set(pd.id, {
                 ...existing,
@@ -5114,11 +5308,13 @@
                 raceFinished: parsedFinished,
                 totalRaceTime: parsedTime,
                 hasMoved,
+                joinedAt: incomingJoinedAt,
               });
               if (wasNewPeer) {
                 realignRoomGridPositions(false);
                 updatePeerCountUi();
               }
+              syncRoomHostUi(true);
               renderLobbyPlayersList();
               return;
             }
@@ -5134,6 +5330,7 @@
             state.carHitCooldowns.clear();
             realignRoomGridPositions(false);
             updatePeerCountUi();
+            syncRoomHostUi(true);
             renderLobbyPlayersList();
             setNetUi(
               "Offline / Local",
@@ -5156,15 +5353,17 @@
           });
         }
 
-        function sendPlayerState(nowMs) {
+        function sendPlayerState(nowMs, forceImmediate = false) {
           if (!socket || socket.readyState !== WebSocket.OPEN) return;
-          if (nowMs - lastStateSentAt < 65) return;
+          if (!forceImmediate && nowMs - lastStateSentAt < 65) return;
           lastStateSentAt = nowMs;
 
           const p = state.player;
           const eventActive =
             p.taunt &&
-            (p.taunt.startsWith("ATK:") || p.taunt.startsWith("PKUP:")) &&
+            (p.taunt.startsWith("ATK:") ||
+              p.taunt.startsWith("PKUP:") ||
+              p.taunt.startsWith("HOST_START:")) &&
             nowMs < p.tauntExpiresAt;
           const raceTag = `L${state.lap}/${state.targetLaps} S${
             state.checkpointIndex
@@ -5182,6 +5381,7 @@
               player: {
                 id: state.myId,
                 name: p.name,
+                joinedAt: state.myJoinedAt,
                 x: Math.round(p.x * 10) / 10,
                 y: Math.round(p.y * 10) / 10,
                 angle: Math.round(p.angle * 1000) / 1000,
@@ -5327,6 +5527,8 @@
                 "text-[10px] font-black text-emerald-300 text-right";
             }
           }
+
+          syncRoomHostUi(true);
 
           if (els.roomModal && !els.roomModal.classList.contains("hidden")) {
             renderLobbyPlayersList();
@@ -5663,6 +5865,8 @@
             const randCode =
               "DRIFT" + String(Math.floor(10 + Math.random() * 89));
             state.roomCode = randCode;
+            state.myJoinedAt = Date.now() - 10000;
+            state.lastAnnouncedHostId = null;
             els.inputRoomCode.value = randCode;
             updateLobbyRoomDisplay();
             if (socket && socket.readyState === WebSocket.OPEN) {
@@ -5670,7 +5874,7 @@
             } else {
               connectWebSocket(els.inputRelayUrl.value);
             }
-            showToast(`New Room Code: ${randCode}`, "cyan");
+            showToast(`New Room Code: ${randCode} (You Are Host)`, "cyan");
           });
         }
 
@@ -5691,6 +5895,8 @@
             state.player.name = nameVal;
             state.roomCode = roomVal;
             state.relayUrl = relayVal;
+            state.myJoinedAt = Date.now();
+            state.lastAnnouncedHostId = null;
             els.inputRelayUrl.value = relayVal;
             updateLobbyRoomDisplay();
             connectWebSocket(relayVal);
@@ -5747,6 +5953,21 @@
             els.inputRelayUrl.value = relayVal;
             updateLobbyRoomDisplay();
 
+            if (!isCurrentPlayerHost()) {
+              const host = getRoomHost();
+              els.modalError.textContent = `Only the first player / room host (${
+                host ? host.name : "Host"
+              }) can launch the grid and start the race in ${roomVal}.`;
+              els.modalError.classList.remove("hidden");
+              showToast(
+                `WAITING FOR HOST ${String(
+                  host ? host.name : "HOST"
+                ).toUpperCase()} TO START`,
+                "amber"
+              );
+              return;
+            }
+
             els.roomModal.classList.add("hidden");
             els.roomModal.classList.remove("flex");
 
@@ -5755,10 +5976,7 @@
             } else {
               connectWebSocket(relayVal);
             }
-            showToast(
-              `Grid Launched — ${state.player.name} (${state.roomCode})`,
-              "emerald"
-            );
+            triggerResetCountdown(true);
           });
         }
 
