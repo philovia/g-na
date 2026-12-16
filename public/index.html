@@ -2175,50 +2175,18 @@
           sprite.material.needsUpdate = true;
         }
 
-        // Retro-modern open-cockpit convertible roadster/F1-inspired builder tinted with each driver's livery color
         function buildF1CarMesh(colorHex, isPlayer) {
           const group = new THREE.Group();
           group.scale.setScalar(0.62);
-
-          const liveryColor = new THREE.Color(colorHex || "#00f0ff");
-          const accentTint = liveryColor
-            .clone()
-            .lerp(new THREE.Color(0xffffff), 0.24);
-          const deepTint = liveryColor
-            .clone()
-            .lerp(new THREE.Color(0x090d16), 0.42);
-
           const bodyMat = new THREE.MeshStandardMaterial({
-            color: liveryColor,
-            roughness: 0.22,
-            metalness: 0.68,
-          });
-          const accentMat = new THREE.MeshStandardMaterial({
-            color: accentTint,
-            roughness: 0.24,
-            metalness: 0.72,
-          });
-          const deepLiveryMat = new THREE.MeshStandardMaterial({
-            color: deepTint,
-            roughness: 0.34,
-            metalness: 0.58,
+            color: new THREE.Color(colorHex),
+            roughness: 0.25,
+            metalness: 0.65,
           });
           const carbonMat = new THREE.MeshStandardMaterial({
             color: 0x111827,
-            roughness: 0.52,
-            metalness: 0.38,
-          });
-          const interiorMat = new THREE.MeshStandardMaterial({
-            color: 0x1e293b,
-            roughness: 0.65,
-            metalness: 0.18,
-          });
-          const glassMat = new THREE.MeshStandardMaterial({
-            color: 0x38bdf8,
-            roughness: 0.1,
-            metalness: 0.85,
-            transparent: true,
-            opacity: 0.55,
+            roughness: 0.55,
+            metalness: 0.35,
           });
           const tireMat = new THREE.MeshStandardMaterial({
             color: 0x090d16,
@@ -2226,150 +2194,58 @@
             metalness: 0.14,
           });
           const rimMat = new THREE.MeshStandardMaterial({
-            color: 0xe2e8f0,
-            roughness: 0.24,
-            metalness: 0.88,
+            color: 0xcbd5e1,
+            roughness: 0.28,
+            metalness: 0.85,
           });
 
-          // Sculpted retro-modern nose & hood spine
           const nose = new THREE.Mesh(
-            new THREE.BoxGeometry(0.92, 0.42, 2.28),
+            new THREE.BoxGeometry(0.9, 0.45, 2.2),
             bodyMat
           );
-          nose.position.set(0, 0.42, -1.68);
+          nose.position.set(0, 0.42, -1.65);
           nose.castShadow = true;
           group.add(nose);
 
-          const hoodCenterStripe = new THREE.Mesh(
-            new THREE.BoxGeometry(0.32, 0.08, 2.15),
-            accentMat
-          );
-          hoodCenterStripe.position.set(0, 0.65, -1.62);
-          group.add(hoodCenterStripe);
-
-          // Open-top convertible cockpit tub & rear tonneau cowls
-          const cockpitFloor = new THREE.Mesh(
-            new THREE.BoxGeometry(1.5, 0.28, 2.55),
-            deepLiveryMat
-          );
-          cockpitFloor.position.set(0, 0.34, 0.12);
-          cockpitFloor.castShadow = true;
-          group.add(cockpitFloor);
-
-          const sideSillL = new THREE.Mesh(
-            new THREE.BoxGeometry(0.34, 0.44, 2.45),
+          const cockpitHull = new THREE.Mesh(
+            new THREE.BoxGeometry(1.45, 0.62, 2.5),
             bodyMat
           );
-          sideSillL.position.set(-0.58, 0.62, 0.12);
-          sideSillL.castShadow = true;
-          group.add(sideSillL);
-
-          const sideSillR = new THREE.Mesh(
-            new THREE.BoxGeometry(0.34, 0.44, 2.45),
-            bodyMat
-          );
-          sideSillR.position.set(0.58, 0.62, 0.12);
-          sideSillR.castShadow = true;
-          group.add(sideSillR);
-
-          // Open convertible cabin interior & driver seat bolster
-          const cabinWell = new THREE.Mesh(
-            new THREE.BoxGeometry(0.84, 0.22, 1.32),
-            interiorMat
-          );
-          cabinWell.position.set(0, 0.52, -0.05);
-          group.add(cabinWell);
-
-          const seatBack = new THREE.Mesh(
-            new THREE.BoxGeometry(0.76, 0.48, 0.26),
-            carbonMat
-          );
-          seatBack.position.set(0, 0.72, 0.42);
-          seatBack.rotation.x = -0.18;
-          group.add(seatBack);
-
-          // Twin retro roadster speedster humps behind the open cockpit
-          const humpGeo = new THREE.CylinderGeometry(0.3, 0.36, 1.18, 20);
-          humpGeo.rotateX(Math.PI / 2);
-          const humpL = new THREE.Mesh(humpGeo, bodyMat);
-          humpL.position.set(-0.4, 0.76, 1.02);
-          humpL.castShadow = true;
-          group.add(humpL);
-
-          const humpR = new THREE.Mesh(humpGeo, bodyMat);
-          humpR.position.set(0.4, 0.76, 1.02);
-          humpR.castShadow = true;
-          group.add(humpR);
-
-          // Low-profile wrap-around convertible aero screen & halo safety hoop
-          const aeroScreen = new THREE.Mesh(
-            new THREE.BoxGeometry(1.06, 0.26, 0.12),
-            glassMat
-          );
-          aeroScreen.position.set(0, 0.86, -0.68);
-          aeroScreen.rotation.x = -0.35;
-          group.add(aeroScreen);
+          cockpitHull.position.set(0, 0.52, 0.15);
+          cockpitHull.castShadow = true;
+          group.add(cockpitHull);
 
           const halo = new THREE.Mesh(
-            new THREE.TorusGeometry(0.46, 0.075, 12, 24, Math.PI),
+            new THREE.TorusGeometry(0.46, 0.08, 12, 24, Math.PI),
             carbonMat
           );
           halo.rotation.x = Math.PI / 2;
           halo.position.set(0, 0.88, -0.35);
           group.add(halo);
 
-          // Front & rear wings tinted to match the convertible livery
           const frontWing = new THREE.Mesh(
-            new THREE.BoxGeometry(2.38, 0.14, 0.68),
+            new THREE.BoxGeometry(2.35, 0.14, 0.68),
             bodyMat
           );
           frontWing.position.set(0, 0.22, -2.55);
           group.add(frontWing);
 
-          const frontEndplateL = new THREE.Mesh(
-            new THREE.BoxGeometry(0.08, 0.34, 0.72),
-            accentMat
-          );
-          frontEndplateL.position.set(-1.18, 0.32, -2.55);
-          group.add(frontEndplateL);
-
-          const frontEndplateR = new THREE.Mesh(
-            new THREE.BoxGeometry(0.08, 0.34, 0.72),
-            accentMat
-          );
-          frontEndplateR.position.set(1.18, 0.32, -2.55);
-          group.add(frontEndplateR);
-
           const rearWingMain = new THREE.Mesh(
-            new THREE.BoxGeometry(2.08, 0.14, 0.58),
+            new THREE.BoxGeometry(2.05, 0.14, 0.58),
             bodyMat
           );
           rearWingMain.position.set(0, 1.18, 1.65);
           group.add(rearWingMain);
 
-          const rearEndplateL = new THREE.Mesh(
-            new THREE.BoxGeometry(0.09, 0.52, 0.62),
-            accentMat
-          );
-          rearEndplateL.position.set(-1.02, 1.12, 1.65);
-          group.add(rearEndplateL);
-
-          const rearEndplateR = new THREE.Mesh(
-            new THREE.BoxGeometry(0.09, 0.52, 0.62),
-            accentMat
-          );
-          rearEndplateR.position.set(1.02, 1.12, 1.65);
-          group.add(rearEndplateR);
-
           const pylonL = new THREE.Mesh(
-            new THREE.BoxGeometry(0.11, 0.55, 0.3),
+            new THREE.BoxGeometry(0.1, 0.55, 0.3),
             carbonMat
           );
           pylonL.position.set(-0.98, 0.9, 1.65);
           group.add(pylonL);
 
           const pylonR = new THREE.Mesh(
-            new THREE.BoxGeometry(0.11, 0.55, 0.3),
+            new THREE.BoxGeometry(0.1, 0.55, 0.3),
             carbonMat
           );
           pylonR.position.set(0.98, 0.9, 1.65);
@@ -2397,7 +2273,7 @@
           }
 
           const glowMat = new THREE.MeshBasicMaterial({
-            color: liveryColor.clone(),
+            color: new THREE.Color(colorHex),
             transparent: true,
             opacity: 0.55,
           });
@@ -2426,32 +2302,7 @@
             group.add(flame);
           }
 
-          return {
-            group,
-            bodyMat,
-            accentMat,
-            deepLiveryMat,
-            glowMat,
-            flame,
-          };
-        }
-
-        function tintConvertibleLiveryMaterials(entryOrMaterials, colorHex) {
-          if (!entryOrMaterials) return;
-          const base = new THREE.Color(colorHex || "#00f0ff");
-          if (entryOrMaterials.bodyMat) {
-            entryOrMaterials.bodyMat.color.copy(base);
-          }
-          if (entryOrMaterials.accentMat) {
-            entryOrMaterials.accentMat.color
-              .copy(base)
-              .lerp(new THREE.Color(0xffffff), 0.24);
-          }
-          if (entryOrMaterials.deepLiveryMat) {
-            entryOrMaterials.deepLiveryMat.color
-              .copy(base)
-              .lerp(new THREE.Color(0x090d16), 0.42);
-          }
+          return { group, bodyMat, glowMat, flame };
         }
 
         function buildSpeciesTreeMesh(obs, h3, r3) {
@@ -3243,8 +3094,6 @@
           const pCar = buildF1CarMesh(state.player.color, true);
           scene3d.playerGroup = pCar.group;
           scene3d.playerBodyMat = pCar.bodyMat;
-          scene3d.playerAccentMat = pCar.accentMat;
-          scene3d.playerDeepLiveryMat = pCar.deepLiveryMat;
           scene3d.playerGlowMat = pCar.glowMat;
           scene3d.playerFlame = pCar.flame;
           scene3d.playerBannerText = `P1 • ${state.player.name}`;
@@ -3439,7 +3288,7 @@
             scene3d.playerGroup.rotation.order = "YXZ";
             scene3d.playerGroup.rotation.y = carYaw;
             scene3d.playerGroup.rotation.x = carPitch;
-            tintConvertibleLiveryMaterials(scene3d, p.color);
+            scene3d.playerBodyMat.color.set(p.color);
             scene3d.playerGlowMat.color.set(p.boosting ? 0xff2a85 : p.color);
             if (scene3d.playerFlame) {
               scene3d.playerFlame.visible = Boolean(p.boosting);
@@ -3449,6 +3298,7 @@
               }
             }
             if (scene3d.playerBannerSprite) {
+              // Hide the player's own overhead banner in Hood POV so it never blocks the cockpit/hood view.
               scene3d.playerBannerSprite.visible = !isHoodPov;
               if (!isHoodPov) {
                 const bannerLabel = `P${myRankIndex + 1} • ${p.name}${
@@ -3627,8 +3477,6 @@
               entry = {
                 group: built.group,
                 bodyMat: built.bodyMat,
-                accentMat: built.accentMat,
-                deepLiveryMat: built.deepLiveryMat,
                 banner,
                 bannerKey: initialBanner,
               };
@@ -3652,7 +3500,7 @@
               -0.24,
               Math.min(0.24, -peerGrade * 0.45)
             );
-            tintConvertibleLiveryMaterials(entry, peer.color || "#38bdf8");
+            entry.bodyMat.color.set(peer.color || "#38bdf8");
 
             const peerRank = Math.max(
               0,
@@ -4030,6 +3878,7 @@
           ctx.fillStyle = p.color;
           ctx.fillRect(-12, -6.5, 24, 13);
           if (!isHoodPov) {
+            // Omit the player's floating label in Hood POV so only rivals and exterior views show it.
             ctx.fillStyle = "#0f172a";
             ctx.font = "bold 12px Inter, sans-serif";
             ctx.fillText(`P${myRankIndex + 1} • ${p.name}`, -26, -18);
@@ -5212,6 +5061,7 @@
           for (const [peerId, peer] of state.peers.entries()) {
             if (!peer) continue;
 
+            // Keep peers in grace period if a brief socket/packet hiccup occurs
             if ((peer.graceTimer || 0) > 0) {
               peer.graceTimer = Math.max(0, peer.graceTimer - dt);
               if (
@@ -5236,6 +5086,7 @@
               const dy = peer.targetY - peer.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 260) {
+                // Snap large teleports/resets immediately
                 peer.x = peer.targetX;
                 peer.y = peer.targetY;
               } else {
@@ -5493,6 +5344,7 @@
 
               const existing = state.peers.get(peerId);
               if (existing) {
+                // Enter a short grace window so transient packet drops/reconnects don't thrash room state
                 existing.graceTimer = Math.max(
                   existing.graceTimer || 0,
                   PEER_GRACE_SECONDS
@@ -5709,6 +5561,7 @@
             socket = null;
             state.connected = false;
 
+            // Keep existing peers in a grace window instead of wiping them abruptly
             for (const peer of state.peers.values()) {
               if (peer) {
                 peer.graceTimer = Math.max(
@@ -6135,251 +5988,251 @@
           if (code === "KeyA" || code === "ArrowLeft") keys.left = false;
           if (code === "KeyD" || code === "ArrowRight") keys.right = false;
           if (code === "Space") keys.drift = false;
-          if (
-            code === "ShiftLeft" ||
-            code === "ShiftRight" ||
-            code === "KeyE"
-          ) {
+          if (code === "ShiftLeft" || code === "ShiftRight" || code === "KeyE")
             keys.nitro = false;
-          }
         });
 
-        function bindTouchHold(el, keyName) {
-          if (!el) return;
-          const setPressed = (active) => {
+        function bindTouchButton(btnId, keyName) {
+          const btn = document.getElementById(btnId);
+          if (!btn) return;
+          const onPress = (ev) => {
+            ev.preventDefault();
             audioSys.resume();
-            keys[keyName] = active;
-            el.classList.toggle("active", active);
+            keys[keyName] = true;
+            btn.classList.add("active");
           };
-          el.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            setPressed(true);
-          });
-          el.addEventListener("pointerup", (e) => {
-            e.preventDefault();
-            setPressed(false);
-          });
-          el.addEventListener("pointercancel", () => setPressed(false));
-          el.addEventListener("pointerleave", () => setPressed(false));
+          const onRelease = (ev) => {
+            ev.preventDefault();
+            keys[keyName] = false;
+            btn.classList.remove("active");
+          };
+          btn.addEventListener("touchstart", onPress, { passive: false });
+          btn.addEventListener("touchend", onRelease, { passive: false });
+          btn.addEventListener("touchcancel", onRelease, { passive: false });
+          btn.addEventListener("mousedown", onPress);
+          btn.addEventListener("mouseup", onRelease);
+          btn.addEventListener("mouseleave", onRelease);
         }
 
-        bindTouchHold(document.getElementById("touch-left"), "left");
-        bindTouchHold(document.getElementById("touch-right"), "right");
-        bindTouchHold(document.getElementById("touch-gas"), "up");
-        bindTouchHold(document.getElementById("touch-brake"), "down");
-        bindTouchHold(document.getElementById("touch-drift"), "drift");
-        bindTouchHold(document.getElementById("touch-nitro"), "nitro");
+        bindTouchButton("touch-left", "left");
+        bindTouchButton("touch-right", "right");
+        bindTouchButton("touch-drift", "drift");
+        bindTouchButton("touch-nitro", "nitro");
+        bindTouchButton("touch-brake", "down");
+        bindTouchButton("touch-gas", "up");
 
-        const touchAtkBtn = document.getElementById("touch-attack");
-        if (touchAtkBtn) {
-          touchAtkBtn.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
+        const touchAttackBtn = document.getElementById("touch-attack");
+        if (touchAttackBtn) {
+          const triggerTouchAtk = (ev) => {
+            ev.preventDefault();
             audioSys.resume();
             useEquippedAttack();
+          };
+          touchAttackBtn.addEventListener("touchstart", triggerTouchAtk, {
+            passive: false,
           });
+          touchAttackBtn.addEventListener("mousedown", triggerTouchAtk);
         }
 
         if (els.btnTod) els.btnTod.addEventListener("click", toggleTimeOfDay);
         if (els.btnCamera)
           els.btnCamera.addEventListener("click", cycleCameraMode);
+
         if (els.btnHandling) {
           els.btnHandling.addEventListener("click", () => {
             state.handlingProfile =
               state.handlingProfile === "HYPER_ARCADE"
-                ? "GRIP_PRO"
+                ? "SIM_SPORT"
                 : "HYPER_ARCADE";
             els.btnHandling.textContent =
-              state.handlingProfile === "HYPER_ARCADE" ? "ARCADE" : "GRIP PRO";
-            showToast(
-              state.handlingProfile === "HYPER_ARCADE"
-                ? "Handling: Hyper Arcade"
-                : "Handling: Grip Pro",
-              "cyan"
-            );
+              state.handlingProfile === "HYPER_ARCADE" ? "ARCADE" : "SPORT";
+            showToast(`Handling: ${state.handlingProfile}`, "cyan");
           });
         }
-        if (els.btnAudio) {
-          els.btnAudio.addEventListener("click", () => {
-            audioSys.toggle();
-            syncSoundButtonsUi();
-          });
+
+        function handleAudioToggle() {
+          audioSys.toggle();
+          syncSoundButtonsUi();
+          showToast(
+            audioSys.enabled ? "Engine & SFX Enabled" : "Audio Muted",
+            "emerald"
+          );
         }
-        if (els.lobbySoundBtn) {
-          els.lobbySoundBtn.addEventListener("click", () => {
-            audioSys.toggle();
-            syncSoundButtonsUi();
-          });
-        }
+
+        if (els.btnAudio)
+          els.btnAudio.addEventListener("click", handleAudioToggle);
+        if (els.lobbySoundBtn)
+          els.lobbySoundBtn.addEventListener("click", handleAudioToggle);
+
         if (els.btnLapsCycle) {
           els.btnLapsCycle.addEventListener("click", () => {
             const idx = TARGET_LAP_OPTIONS.indexOf(state.targetLaps);
-            const nextLaps =
+            state.targetLaps =
               TARGET_LAP_OPTIONS[(idx + 1) % TARGET_LAP_OPTIONS.length];
-            state.targetLaps = nextLaps;
-            state.raceFinished = false;
-            state.winnerAnnounced = false;
-            state.winnerInfo = null;
-            if (state.lap > state.targetLaps) state.lap = state.targetLaps;
-            els.btnLapsCycle.textContent = `${nextLaps} Laps`;
-            updateLobbyRoomDisplay();
-            showToast(`Race Target Set: ${nextLaps} Laps`, "emerald");
+            resetRaceToStart(true);
+            renderLobbyPlayersList();
+            showToast(`Target Set to ${state.targetLaps} Lap(s)`, "cyan");
           });
         }
+
         if (els.btnResetRace) {
           els.btnResetRace.addEventListener("click", () => {
             audioSys.resume();
             triggerResetCountdown(true);
           });
         }
+
         if (els.btnRaceAgain) {
           els.btnRaceAgain.addEventListener("click", () => {
             audioSys.resume();
             triggerResetCountdown(true);
           });
         }
-        if (els.btnCloseWinner && els.winnerModal) {
+
+        if (els.btnCloseWinner) {
           els.btnCloseWinner.addEventListener("click", () => {
-            els.winnerModal.classList.add("hidden");
-            els.winnerModal.classList.remove("flex");
+            if (els.winnerModal) {
+              els.winnerModal.classList.add("hidden");
+              els.winnerModal.classList.remove("flex");
+            }
           });
         }
 
-        if (els.btnRoomModal && els.roomModal) {
+        if (els.btnRoomModal) {
           els.btnRoomModal.addEventListener("click", () => {
+            els.inputDriverName.value = state.player.name;
+            els.inputRoomCode.value = state.roomCode;
+            els.inputRelayUrl.value = state.relayUrl || getDefaultRelayUrl();
+            els.modalError.classList.add("hidden");
             updateLobbyRoomDisplay();
             els.roomModal.classList.remove("hidden");
             els.roomModal.classList.add("flex");
           });
         }
-        if (els.btnCloseModal && els.roomModal) {
+
+        if (els.btnCloseModal) {
           els.btnCloseModal.addEventListener("click", () => {
             els.roomModal.classList.add("hidden");
             els.roomModal.classList.remove("flex");
           });
         }
-        if (els.colorSwatches) {
-          els.colorSwatches
-            .querySelectorAll("button[data-color]")
-            .forEach((btn) => {
-              btn.addEventListener("click", () => {
-                const col = btn.getAttribute("data-color");
-                if (!col) return;
-                state.player.color = col;
-                els.colorSwatches
-                  .querySelectorAll("button[data-color]")
-                  .forEach((b) => {
-                    const active = b.getAttribute("data-color") === col;
-                    b.classList.toggle("ring-2", active);
-                    b.classList.toggle("ring-white", active);
-                    b.classList.toggle("opacity-75", !active);
-                  });
-                if (scene3d.playerBodyMat) {
-                  tintConvertibleLiveryMaterials(scene3d, col);
-                }
-                sendPlayerState(performance.now(), true);
-                renderLobbyPlayersList();
-              });
-            });
-        }
-
-        function applyLobbyFormValues(showEmptyNameError = false) {
-          const rawName = String(
-            (els.inputDriverName && els.inputDriverName.value) || ""
-          ).trim();
-          if (!rawName) {
-            if (showEmptyNameError && els.modalError) {
-              els.modalError.textContent = "Please enter a driver callsign.";
-              els.modalError.classList.remove("hidden");
-            }
-            return null;
-          }
-          if (els.modalError) els.modalError.classList.add("hidden");
-
-          const cleanCode =
-            String(
-              (els.inputRoomCode && els.inputRoomCode.value) || state.roomCode
-            )
-              .trim()
-              .toUpperCase()
-              .replace(/[^A-Z0-9_-]/g, "")
-              .slice(0, 16) || "DRIFT9";
-
-          const relayVal = normalizeRelayUrl(
-            (els.inputRelayUrl && els.inputRelayUrl.value) || state.relayUrl
-          );
-
-          const roomChanged = cleanCode !== state.roomCode;
-          state.player.name = rawName.slice(0, 18);
-          state.roomCode = cleanCode;
-          state.relayUrl = relayVal;
-          if (els.inputRoomCode) els.inputRoomCode.value = cleanCode;
-          if (els.inputRelayUrl) els.inputRelayUrl.value = relayVal;
-
-          if (roomChanged) {
-            state.peers.clear();
-            state.carHitCooldowns.clear();
-            state.myJoinedAt = Date.now();
-            state.lastAnnouncedHostId = null;
-            resetRaceToStart(true);
-          }
-
-          updateLobbyRoomDisplay();
-          return { rawName: state.player.name, cleanCode, relayVal };
-        }
 
         if (els.btnNewCode) {
           els.btnNewCode.addEventListener("click", () => {
-            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            let code = "";
-            for (let i = 0; i < 6; i++) {
-              code += chars[Math.floor(Math.random() * chars.length)];
-            }
-            if (els.inputRoomCode) els.inputRoomCode.value = code;
-            state.roomCode = code;
-            state.peers.clear();
-            state.carHitCooldowns.clear();
-            state.myJoinedAt = Date.now();
+            const randCode =
+              "DRIFT" + String(Math.floor(10 + Math.random() * 89));
+            state.roomCode = randCode;
+            state.myJoinedAt = Date.now() - 10000;
             state.lastAnnouncedHostId = null;
-            resetRaceToStart(true);
+            els.inputRoomCode.value = randCode;
             updateLobbyRoomDisplay();
-            connectWebSocket(state.relayUrl);
-            showToast(`Generated Room Code: ${code}`, "cyan");
+            if (socket && socket.readyState === WebSocket.OPEN) {
+              sendJoinRoom();
+            } else {
+              connectWebSocket(els.inputRelayUrl.value);
+            }
+            showToast(`New Room Code: ${randCode} (You Are Host)`, "cyan");
           });
         }
 
         if (els.btnConnectRoom) {
           els.btnConnectRoom.addEventListener("click", () => {
-            audioSys.resume();
-            const vals = applyLobbyFormValues(true);
-            if (!vals) return;
-            connectWebSocket(vals.relayVal);
-            sendJoinRoom();
-            sendPlayerState(performance.now(), true);
-            showToast(`Syncing Room ${vals.cleanCode}...`, "cyan");
+            const nameVal =
+              (els.inputDriverName.value || "AceDriver")
+                .trim()
+                .replace(/[^\w\s-]/g, "")
+                .slice(0, 18) || "AceDriver";
+            const roomVal =
+              (els.inputRoomCode.value || "DRIFT9")
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, "")
+                .slice(0, 16) || "DRIFT9";
+            const relayVal = normalizeRelayUrl(els.inputRelayUrl.value);
+            state.player.name = nameVal;
+            state.roomCode = roomVal;
+            state.relayUrl = relayVal;
+            state.myJoinedAt = Date.now();
+            state.lastAnnouncedHostId = null;
+            els.inputRelayUrl.value = relayVal;
+            updateLobbyRoomDisplay();
+            connectWebSocket(relayVal);
           });
+        }
+
+        if (els.colorSwatches) {
+          els.colorSwatches
+            .querySelectorAll("button[data-color]")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const chosen = btn.getAttribute("data-color");
+                if (!chosen) return;
+                state.player.color = chosen;
+                els.colorSwatches
+                  .querySelectorAll("button[data-color]")
+                  .forEach((b) => {
+                    b.classList.remove("ring-2", "ring-white");
+                    b.classList.add("opacity-75");
+                  });
+                btn.classList.add("ring-2", "ring-white");
+                btn.classList.remove("opacity-75");
+                renderLobbyPlayersList();
+              });
+            });
         }
 
         if (els.roomForm) {
           els.roomForm.addEventListener("submit", (e) => {
             e.preventDefault();
             audioSys.resume();
-            const vals = applyLobbyFormValues(true);
-            if (!vals) return;
+            const nameVal = (els.inputDriverName.value || "")
+              .trim()
+              .replace(/[^\w\s-]/g, "")
+              .slice(0, 18);
+            const roomVal = (els.inputRoomCode.value || "")
+              .trim()
+              .toUpperCase()
+              .replace(/[^A-Z0-9_-]/g, "")
+              .slice(0, 16);
+            const relayVal = normalizeRelayUrl(els.inputRelayUrl.value);
+
+            if (!nameVal || !roomVal) {
+              els.modalError.textContent =
+                "Please enter a valid callsign and room code.";
+              els.modalError.classList.remove("hidden");
+              return;
+            }
+
+            els.modalError.classList.add("hidden");
+            state.player.name = nameVal;
+            state.roomCode = roomVal;
+            state.relayUrl = relayVal;
+            els.inputRelayUrl.value = relayVal;
+            updateLobbyRoomDisplay();
 
             if (!isCurrentPlayerHost()) {
               const host = getRoomHost();
+              els.modalError.textContent = `Only the first player / room host (${
+                host ? host.name : "Host"
+              }) can launch the grid and start the race in ${roomVal}.`;
+              els.modalError.classList.remove("hidden");
               showToast(
-                `Only Room Host (${host.name}) can launch the race grid`,
+                `WAITING FOR HOST ${String(
+                  host ? host.name : "HOST"
+                ).toUpperCase()} TO START`,
                 "amber"
               );
               return;
             }
 
-            if (els.roomModal) {
-              els.roomModal.classList.add("hidden");
-              els.roomModal.classList.remove("flex");
+            els.roomModal.classList.add("hidden");
+            els.roomModal.classList.remove("flex");
+
+            if (socket && socket.readyState === WebSocket.OPEN) {
+              sendJoinRoom();
+            } else {
+              connectWebSocket(relayVal);
             }
-            connectWebSocket(vals.relayVal);
             triggerResetCountdown(true);
           });
         }
@@ -6387,58 +6240,50 @@
         function handleResize() {
           const w = window.innerWidth;
           const h = window.innerHeight;
+          els.canvas.width = w;
+          els.canvas.height = h;
           if (useWebGL && scene3d.renderer && scene3d.camera) {
-            scene3d.renderer.setPixelRatio(
-              Math.min(window.devicePixelRatio || 1, 2)
-            );
-            scene3d.renderer.setSize(w, h);
-            scene3d.camera.aspect = w / Math.max(1, h);
+            scene3d.camera.aspect = w / h;
             scene3d.camera.updateProjectionMatrix();
-          } else {
-            els.canvas.width = w;
-            els.canvas.height = h;
+            scene3d.renderer.setSize(w, h);
           }
-          initMirror3DRenderers();
         }
 
         window.addEventListener("resize", handleResize);
 
-        if (useWebGL) {
-          initThreeScene();
-        }
-        handleResize();
-        applyDayNightTheme3D();
-        syncSoundButtonsUi();
-        if (els.inputRelayUrl && !els.inputRelayUrl.value) {
-          els.inputRelayUrl.value = getDefaultRelayUrl();
-        }
-        state.myJoinedAt = Date.now();
-        realignRoomGridPositions(true);
-        updateLobbyRoomDisplay();
-        connectWebSocket(state.relayUrl);
-
         let lastFrameTime = performance.now();
-        function frame(nowMs) {
+        function frameLoop(nowMs) {
           const rawDt = (nowMs - lastFrameTime) / 1000;
           lastFrameTime = nowMs;
           const dt = Math.min(0.05, Math.max(0.001, rawDt));
+          const nowSec = nowMs / 1000;
 
           updatePlayerPhysics(dt);
           interpolatePeers(dt);
-          sendPlayerState(nowMs, false);
+          sendPlayerState(nowMs);
+          updateHudAndMinimap();
 
           if (useWebGL) {
-            render3D(dt, nowMs / 1000);
+            render3D(dt, nowSec);
           } else {
             render2DFallback();
             renderHoodSideMirrors(state.player);
           }
 
-          updateHudAndMinimap();
-          requestAnimationFrame(frame);
+          requestAnimationFrame(frameLoop);
         }
 
-        requestAnimationFrame(frame);
+        window.addEventListener("load", () => {
+          state.relayUrl = getDefaultRelayUrl();
+          resetRaceToStart(false);
+          syncSoundButtonsUi();
+          updateLobbyRoomDisplay();
+          initThreeScene();
+          applyDayNightTheme3D();
+          handleResize();
+          connectWebSocket(state.relayUrl);
+          requestAnimationFrame(frameLoop);
+        });
       })();
     </script>
   </body>
