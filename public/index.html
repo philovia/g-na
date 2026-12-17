@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>F1 Grand Prix Heat 3D — Multiplayer Lap Racing</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -85,6 +85,362 @@
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65),
           inset 0 0 12px rgba(56, 189, 248, 0.14);
       }
+
+      /* ================================================================
+         MOBILE LANDSCAPE RESPONSIVE LAYER
+         Desktop styles above remain the default.
+      ================================================================= */
+      html,
+      body {
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        height: 100dvh;
+        overscroll-behavior: none;
+      }
+
+      #game-container,
+      #game-canvas {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        max-width: 100vw;
+      }
+
+      .touch-controls {
+        display: none;
+      }
+
+      .touch-btn {
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #orientation-prompt {
+        display: none;
+      }
+
+      /* Landscape is the intended mobile play orientation. */
+      @media (pointer: coarse) and (orientation: portrait) {
+        #orientation-prompt {
+          display: flex;
+        }
+      }
+
+      /* Touch capability, not the Tailwind md breakpoint, controls input UI. */
+      @media (pointer: coarse) {
+        .touch-controls {
+          display: flex !important;
+        }
+      }
+
+      @media (pointer: coarse) and (orientation: landscape) {
+        #hud-root {
+          padding-top: max(5px, env(safe-area-inset-top));
+          padding-right: max(7px, env(safe-area-inset-right));
+          padding-bottom: max(5px, env(safe-area-inset-bottom));
+          padding-left: max(7px, env(safe-area-inset-left));
+          gap: 4px;
+        }
+
+        .hud-top-row {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
+          align-items: start;
+          gap: 5px;
+          width: 100%;
+        }
+
+        .hud-top-left {
+          justify-self: start;
+          width: fit-content;
+          max-width: 100%;
+          min-width: 0 !important;
+          padding: 6px 8px;
+          gap: 4px;
+          border-radius: 12px;
+        }
+
+        .hud-top-left > div:nth-of-type(3),
+        .hud-top-left > div:nth-of-type(5) {
+          display: none !important;
+        }
+
+        .hud-top-left > div:nth-of-type(2) {
+          font-size: 9px;
+          gap: 4px;
+        }
+
+        .hud-top-left > div:nth-of-type(4) {
+          gap: 5px;
+          padding-top: 3px;
+        }
+
+        .hud-top-left #hud-lap,
+        .hud-top-left #hud-lap-time,
+        .hud-top-left #hud-best-lap {
+          font-size: 10px;
+        }
+
+        .hud-top-center {
+          justify-self: center;
+          min-width: 0;
+        }
+
+        .hud-top-center > div:first-child {
+          padding: 5px;
+          border-radius: 12px;
+        }
+
+        #minimap-canvas {
+          width: 68px !important;
+          height: 68px !important;
+        }
+
+        .hud-top-center > div:nth-child(2) {
+          display: none !important;
+        }
+
+        .hud-top-right {
+          justify-self: end;
+          display: flex !important;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          gap: 4px;
+          max-width: 100%;
+        }
+
+        .hud-top-right button {
+          padding: 5px 7px;
+          border-radius: 9px;
+          font-size: 9px;
+          line-height: 1.15;
+        }
+
+        .hud-bottom-row {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) minmax(155px, 205px) minmax(
+              0,
+              1fr
+            );
+          align-items: end;
+          gap: 5px;
+          width: 100%;
+        }
+
+        .touch-steering {
+          justify-self: start;
+          align-items: center;
+          gap: 5px;
+        }
+
+        .touch-pedals {
+          justify-self: end;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 3px;
+        }
+
+        #touch-left,
+        #touch-right {
+          width: clamp(39px, 8vw, 48px);
+          height: clamp(39px, 12vh, 52px);
+          min-width: 39px;
+          padding: 0;
+          border-radius: 11px;
+          font-size: 17px;
+        }
+
+        #touch-drift,
+        #touch-nitro,
+        #touch-attack,
+        #touch-brake,
+        #touch-gas {
+          width: clamp(34px, 6.2vw, 48px);
+          min-width: 34px;
+          height: clamp(39px, 12vh, 52px);
+          padding: 2px;
+          border-radius: 10px;
+          font-size: clamp(8px, 1.6vw, 10px);
+          letter-spacing: -0.02em;
+        }
+
+        .hud-bottom-row > .glass-panel {
+          width: 100%;
+          min-width: 0 !important;
+          padding: 7px 9px;
+          border-radius: 12px;
+        }
+
+        #hud-speed {
+          font-size: clamp(21px, 5.2vh, 30px);
+        }
+
+        .hud-bottom-row > .glass-panel > div:nth-child(2) {
+          margin-top: 4px;
+        }
+
+        .hud-bottom-row > .glass-panel > div:nth-child(3) {
+          margin-top: 4px;
+        }
+
+        .hud-bottom-row > .glass-panel > div:nth-child(4),
+        .hud-bottom-row > .glass-panel > div:nth-child(5) {
+          display: none !important;
+        }
+
+        #hud-nitro-bar {
+          transition-duration: 100ms;
+        }
+
+        #hood-mirrors {
+          display: none !important;
+        }
+
+        #toast-banner {
+          padding: 5px 10px;
+          font-size: 9px;
+        }
+
+        #reset-countdown-overlay {
+          padding: 7px 14px;
+        }
+
+        #reset-countdown-value {
+          font-size: 30px;
+        }
+
+        #room-modal {
+          align-items: flex-start;
+          padding-top: max(7px, env(safe-area-inset-top));
+          padding-right: max(7px, env(safe-area-inset-right));
+          padding-bottom: max(7px, env(safe-area-inset-bottom));
+          padding-left: max(7px, env(safe-area-inset-left));
+          overscroll-behavior: contain;
+        }
+
+        #room-modal > .lobby-card {
+          max-height: calc(100dvh - 14px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          margin-top: auto;
+          margin-bottom: auto;
+          padding: 12px;
+          border-radius: 18px;
+        }
+
+        #room-modal #room-form {
+          margin-top: 9px;
+          row-gap: 8px;
+        }
+
+        #room-modal #room-form > div:first-child {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 7px;
+        }
+
+        #room-modal #room-form input {
+          min-width: 0;
+          padding: 7px 8px;
+          font-size: 11px;
+        }
+
+        #room-modal #room-form label {
+          font-size: 9px;
+          margin-bottom: 3px;
+        }
+
+        #room-modal #lobby-player-list {
+          max-height: 58px;
+        }
+
+        #winner-modal {
+          overflow-y: auto;
+          padding-top: max(8px, env(safe-area-inset-top));
+          padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+      }
+
+      /* Compact landscape phones (e.g. 568 x 320). */
+      @media (pointer: coarse) and (orientation: landscape) and (max-height: 380px) {
+        #hud-root {
+          padding-top: 3px;
+          padding-bottom: 3px;
+          padding-left: max(4px, env(safe-area-inset-left));
+          padding-right: max(4px, env(safe-area-inset-right));
+          gap: 2px;
+        }
+
+        .hud-top-row {
+          grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+          gap: 3px;
+        }
+
+        .hud-top-left {
+          padding: 4px 6px;
+          gap: 2px;
+        }
+
+        .hud-top-left > div:nth-of-type(2) {
+          font-size: 8px;
+        }
+
+        #minimap-canvas {
+          width: 54px !important;
+          height: 54px !important;
+        }
+
+        .hud-top-right {
+          gap: 2px;
+        }
+
+        .hud-top-right button {
+          padding: 4px 5px;
+          font-size: 8px;
+        }
+
+        .hud-bottom-row {
+          grid-template-columns: minmax(0, 1fr) minmax(135px, 165px) minmax(
+              0,
+              1fr
+            );
+          gap: 3px;
+        }
+
+        #touch-left,
+        #touch-right,
+        #touch-drift,
+        #touch-nitro,
+        #touch-attack,
+        #touch-brake,
+        #touch-gas {
+          height: 38px;
+          min-width: 31px;
+        }
+
+        #touch-drift,
+        #touch-nitro,
+        #touch-attack,
+        #touch-brake,
+        #touch-gas {
+          font-size: 7px;
+        }
+
+        .hud-bottom-row > .glass-panel {
+          padding: 5px 6px;
+        }
+
+        #hud-speed {
+          font-size: 20px;
+        }
+
+        #room-modal > .lobby-card {
+          padding: 9px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -129,10 +485,10 @@
       class="fixed inset-0 pointer-events-none z-10 flex flex-col justify-between p-2.5 sm:p-4"
     >
       <!-- Top Bar -->
-      <div class="flex flex-wrap items-start justify-between gap-2">
+      <div class="hud-top-row flex flex-wrap items-start justify-between gap-2">
         <!-- Left: Brand, Room & Lap / Race Timing -->
         <div
-          class="glass-panel rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-1.5 min-w-[215px] sm:min-w-[255px]"
+          class="hud-top-left glass-panel rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-1.5 min-w-[215px] sm:min-w-[255px]"
         >
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -251,7 +607,7 @@
         </div>
 
         <!-- Center: F1 Circuit Minimap + Live Standings -->
-        <div class="flex items-start gap-2 pointer-events-auto">
+        <div class="hud-top-center flex items-start gap-2 pointer-events-auto">
           <div class="glass-panel rounded-2xl p-2 flex flex-col items-center">
             <div
               class="w-full flex items-center justify-between px-1 mb-1 gap-2"
@@ -296,7 +652,7 @@
 
         <!-- Right: Time of Day, Handling, Camera, Audio -->
         <div
-          class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto"
+          class="hud-top-right flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto"
         >
           <button
             id="btn-tod"
@@ -360,9 +716,11 @@
       </div>
 
       <!-- Bottom Row: Telemetry & Attack/Surface Status -->
-      <div class="flex items-end justify-between gap-2">
+      <div class="hud-bottom-row flex items-end justify-between gap-2">
         <!-- Left Touch Steering (Mobile/Tablet) -->
-        <div class="flex items-center gap-2 pointer-events-auto md:hidden">
+        <div
+          class="touch-controls touch-steering flex items-center gap-2 pointer-events-auto"
+        >
           <button
             id="touch-left"
             type="button"
@@ -489,7 +847,9 @@
         </div>
 
         <!-- Right Touch Pedals (Mobile/Tablet) -->
-        <div class="flex items-center gap-1.5 pointer-events-auto md:hidden">
+        <div
+          class="touch-controls touch-pedals flex items-center gap-1.5 pointer-events-auto"
+        >
           <button
             id="touch-drift"
             type="button"
@@ -547,6 +907,25 @@
         <span><strong class="text-purple-300">C</strong> Cam</span>
         <span>•</span>
         <span><strong class="text-amber-300">T</strong> Day/Night</span>
+      </div>
+    </div>
+
+    <!-- Mobile portrait guidance: landscape is the intended play orientation. -->
+    <div
+      id="orientation-prompt"
+      class="fixed inset-0 z-50 items-center justify-center bg-slate-950/95 p-6 text-center"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="max-w-xs">
+        <div class="mb-4 text-5xl" aria-hidden="true">&#x1F4F1;&#x21BB;</div>
+        <h2 class="text-xl font-black tracking-tight text-white">
+          Rotate your device
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+          F1 Grand Prix is optimized for landscape racing. Turn your phone
+          sideways to continue.
+        </p>
       </div>
     </div>
 
@@ -809,6 +1188,7 @@
     <script>
       (function () {
         "use strict";
+        const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
         // =========================================================================
         // 1. F1 GRAND PRIX CIRCUIT GEOMETRY, ELEVATION & FIVE-SPECIES FOREST
@@ -2611,9 +2991,12 @@
           const renderer = new THREE.WebGLRenderer({
             canvas: els.canvas,
             antialias: true,
-            powerPreference: "high-performance",
+            powerPreference: isCoarsePointer ? "low-power" : "high-performance",
           });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          const renderPixelRatio = isCoarsePointer
+            ? Math.min(window.devicePixelRatio || 1, 1.25)
+            : Math.min(window.devicePixelRatio || 1, 2);
+          renderer.setPixelRatio(renderPixelRatio);
           renderer.setSize(window.innerWidth, window.innerHeight);
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2638,8 +3021,9 @@
           const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
           sunLight.position.set(55, 95, 45);
           sunLight.castShadow = true;
-          sunLight.shadow.mapSize.width = 1024;
-          sunLight.shadow.mapSize.height = 1024;
+          const shadowMapResolution = isCoarsePointer ? 512 : 1024;
+          sunLight.shadow.mapSize.width = shadowMapResolution;
+          sunLight.shadow.mapSize.height = shadowMapResolution;
           sunLight.shadow.camera.near = 10;
           sunLight.shadow.camera.far = 260;
           const d = 85;
@@ -3654,7 +4038,9 @@
             els.hoodMirrors.classList.toggle("hidden", !isHood);
             els.hoodMirrors.classList.toggle("flex", isHood);
           }
-          if (!isHood || !mirrorLeftCtx || !mirrorRightCtx) return;
+          // Mirrors are hidden in the mobile HUD; skip their per-frame drawing.
+          if (isCoarsePointer || !isHood || !mirrorLeftCtx || !mirrorRightCtx)
+            return;
 
           if (useWebGL && scene3d.scene && mirror3d.initialized) {
             const sinY = Math.sin(carYaw);
@@ -5992,26 +6378,63 @@
             keys.nitro = false;
         });
 
+        function releaseAllHeldControls() {
+          keys.up = false;
+          keys.down = false;
+          keys.left = false;
+          keys.right = false;
+          keys.drift = false;
+          keys.nitro = false;
+          document.querySelectorAll(".touch-btn.active").forEach((btn) => {
+            btn.classList.remove("active");
+          });
+        }
+
+        window.addEventListener("blur", releaseAllHeldControls);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) releaseAllHeldControls();
+        });
+
         function bindTouchButton(btnId, keyName) {
           const btn = document.getElementById(btnId);
           if (!btn) return;
+
+          btn.style.touchAction = "none";
+          btn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+
+          const activePointers = new Set();
+
           const onPress = (ev) => {
+            if (ev.pointerType === "mouse" && ev.button !== 0) return;
             ev.preventDefault();
+
+            if (activePointers.has(ev.pointerId)) return;
+            activePointers.add(ev.pointerId);
+
+            try {
+              btn.setPointerCapture(ev.pointerId);
+            } catch (_) {
+              // Pointer capture may be unavailable in older embedded browsers.
+            }
+
             audioSys.resume();
             keys[keyName] = true;
             btn.classList.add("active");
           };
+
           const onRelease = (ev) => {
-            ev.preventDefault();
-            keys[keyName] = false;
-            btn.classList.remove("active");
+            if (ev) ev.preventDefault();
+            if (ev && !activePointers.has(ev.pointerId)) return;
+
+            if (ev) activePointers.delete(ev.pointerId);
+            keys[keyName] = activePointers.size > 0;
+            if (!keys[keyName]) btn.classList.remove("active");
           };
-          btn.addEventListener("touchstart", onPress, { passive: false });
-          btn.addEventListener("touchend", onRelease, { passive: false });
-          btn.addEventListener("touchcancel", onRelease, { passive: false });
-          btn.addEventListener("mousedown", onPress);
-          btn.addEventListener("mouseup", onRelease);
-          btn.addEventListener("mouseleave", onRelease);
+
+          btn.addEventListener("pointerdown", onPress);
+          btn.addEventListener("pointerup", onRelease);
+          btn.addEventListener("pointercancel", onRelease);
+          btn.addEventListener("lostpointercapture", onRelease);
         }
 
         bindTouchButton("touch-left", "left");
@@ -6023,15 +6446,30 @@
 
         const touchAttackBtn = document.getElementById("touch-attack");
         if (touchAttackBtn) {
-          const triggerTouchAtk = (ev) => {
+          touchAttackBtn.style.touchAction = "none";
+          touchAttackBtn.addEventListener("contextmenu", (ev) =>
+            ev.preventDefault()
+          );
+          touchAttackBtn.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "mouse" && ev.button !== 0) return;
             ev.preventDefault();
             audioSys.resume();
             useEquippedAttack();
-          };
-          touchAttackBtn.addEventListener("touchstart", triggerTouchAtk, {
-            passive: false,
+            touchAttackBtn.classList.add("active");
+            try {
+              touchAttackBtn.setPointerCapture(ev.pointerId);
+            } catch (_) {
+              // Continue without capture when unsupported.
+            }
           });
-          touchAttackBtn.addEventListener("mousedown", triggerTouchAtk);
+          const releaseAttackVisual = () =>
+            touchAttackBtn.classList.remove("active");
+          touchAttackBtn.addEventListener("pointerup", releaseAttackVisual);
+          touchAttackBtn.addEventListener("pointercancel", releaseAttackVisual);
+          touchAttackBtn.addEventListener(
+            "lostpointercapture",
+            releaseAttackVisual
+          );
         }
 
         if (els.btnTod) els.btnTod.addEventListener("click", toggleTimeOfDay);
@@ -6238,18 +6676,49 @@
         }
 
         function handleResize() {
-          const w = window.innerWidth;
-          const h = window.innerHeight;
-          els.canvas.width = w;
-          els.canvas.height = h;
+          const viewport = window.visualViewport;
+          const w = Math.max(
+            1,
+            Math.round(viewport ? viewport.width : window.innerWidth)
+          );
+          const h = Math.max(
+            1,
+            Math.round(viewport ? viewport.height : window.innerHeight)
+          );
+
           if (useWebGL && scene3d.renderer && scene3d.camera) {
             scene3d.camera.aspect = w / h;
             scene3d.camera.updateProjectionMatrix();
-            scene3d.renderer.setSize(w, h);
+            scene3d.renderer.setSize(w, h, false);
+          } else if (els.canvas) {
+            els.canvas.width = w;
+            els.canvas.height = h;
           }
         }
 
-        window.addEventListener("resize", handleResize);
+        let resizeFrame = 0;
+        function scheduleViewportResize() {
+          if (resizeFrame) cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            handleResize();
+            requestAnimationFrame(handleResize);
+          });
+        }
+
+        window.addEventListener("resize", scheduleViewportResize, {
+          passive: true,
+        });
+        window.addEventListener("orientationchange", scheduleViewportResize, {
+          passive: true,
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener(
+            "resize",
+            scheduleViewportResize,
+            { passive: true }
+          );
+        }
 
         let lastFrameTime = performance.now();
         function frameLoop(nowMs) {
