@@ -230,10 +230,21 @@
           width: 100%;
         }
 
+        /* Keep the three mobile control zones anchored left / center / right. */
+        .hud-bottom-row {
+          position: static;
+        }
+
         .touch-steering {
+          position: fixed;
+          left: max(8px, env(safe-area-inset-left));
+          bottom: max(9px, env(safe-area-inset-bottom));
+          z-index: 13;
           justify-self: start;
           align-items: center;
           gap: 6px;
+          display: flex !important;
+          pointer-events: auto;
         }
 
         .touch-steering-arrows {
@@ -249,10 +260,16 @@
         }
 
         .touch-pedals {
+          position: fixed;
+          right: max(8px, env(safe-area-inset-right));
+          bottom: max(9px, env(safe-area-inset-bottom));
+          z-index: 13;
           justify-self: end;
           align-items: center;
           justify-content: flex-end;
           gap: 4px;
+          display: flex !important;
+          pointer-events: auto;
         }
 
         #touch-left,
@@ -599,10 +616,22 @@
           padding: 4px 7px;
         }
 
+        .touch-steering {
+          left: max(4px, env(safe-area-inset-left));
+          bottom: max(5px, env(safe-area-inset-bottom));
+          gap: 4px;
+        }
+
+        .touch-pedals {
+          right: max(4px, env(safe-area-inset-right));
+          bottom: max(5px, env(safe-area-inset-bottom));
+          gap: 3px;
+        }
+
         .hud-bottom-row > .glass-panel > div:nth-child(2) {
-          bottom: max(4px, env(safe-area-inset-bottom));
-          width: 132px;
-          padding: 3px 7px;
+          bottom: max(5px, env(safe-area-inset-bottom));
+          width: 112px;
+          padding: 3px 6px;
         }
 
         #room-modal > .lobby-card {
