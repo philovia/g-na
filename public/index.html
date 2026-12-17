@@ -365,20 +365,74 @@
           border-radius: 12px;
         }
 
+        /* Mobile landscape: separate speed and boost from the desktop telemetry panel. */
+        .hud-bottom-row > .glass-panel {
+          display: contents !important;
+        }
+
+        /* Speedometer sits beneath the top-right control cluster. */
+        .hud-bottom-row > .glass-panel > div:first-child {
+          position: fixed;
+          top: calc(max(5px, env(safe-area-inset-top)) + 54px);
+          right: max(8px, env(safe-area-inset-right));
+          z-index: 12;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 4px;
+          padding: 5px 9px;
+          border: 1px solid rgba(34, 211, 238, 0.38);
+          border-radius: 10px;
+          background: rgba(7, 11, 20, 0.78);
+          backdrop-filter: blur(8px);
+          pointer-events: none;
+        }
+
         #hud-speed {
           font-size: clamp(21px, 5.2vh, 30px);
+          line-height: 1;
         }
 
+        .hud-bottom-row > .glass-panel > div:first-child > div:nth-child(2) {
+          display: none !important;
+        }
+
+        /* Compact boost strip stays at the bottom edge, outside the car's view. */
         .hud-bottom-row > .glass-panel > div:nth-child(2) {
-          margin-top: 4px;
+          position: fixed;
+          left: 50%;
+          bottom: max(7px, env(safe-area-inset-bottom));
+          transform: translateX(-50%);
+          z-index: 12;
+          width: clamp(132px, 24vw, 190px);
+          margin: 0 !important;
+          padding: 4px 8px;
+          border: 1px solid rgba(34, 211, 238, 0.3);
+          border-radius: 999px;
+          background: rgba(7, 11, 20, 0.78);
+          backdrop-filter: blur(8px);
+          pointer-events: none;
         }
 
-        .hud-bottom-row > .glass-panel > div:nth-child(3) {
-          margin-top: 4px;
+        .hud-bottom-row > .glass-panel > div:nth-child(2) > div:first-child {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 0 3px;
+          font-size: 9px;
+          line-height: 1;
         }
 
-        .hud-bottom-row > .glass-panel > div:nth-child(4),
-        .hud-bottom-row > .glass-panel > div:nth-child(5) {
+        #hud-nitro-pct {
+          display: none;
+        }
+
+        .hud-bottom-row > .glass-panel > div:nth-child(2) > div:last-child {
+          height: 5px;
+        }
+
+        /* Remaining telemetry is intentionally hidden only in mobile landscape. */
+        .hud-bottom-row > .glass-panel > div:nth-child(n + 3) {
           display: none !important;
         }
 
@@ -537,6 +591,18 @@
 
         #hud-speed {
           font-size: 20px;
+        }
+
+        .hud-bottom-row > .glass-panel > div:first-child {
+          top: calc(max(3px, env(safe-area-inset-top)) + 47px);
+          right: max(5px, env(safe-area-inset-right));
+          padding: 4px 7px;
+        }
+
+        .hud-bottom-row > .glass-panel > div:nth-child(2) {
+          bottom: max(4px, env(safe-area-inset-bottom));
+          width: 132px;
+          padding: 3px 7px;
         }
 
         #room-modal > .lobby-card {
